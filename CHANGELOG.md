@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The token and the password are typed as passwords:** the phone keyboard no longer learns or suggests them; the address field uses the keyboard for addresses.
+- **Plain http never goes through the proxy of the phone,** so the token of a monitor on the home network is not handed to a proxy.
+- **A session that ran out is forgotten when the connection is checked,** and the settings offer to sign in again instead of still saying "signed in".
+- **A late answer for a filter that is no longer chosen is dropped** on the alerts and repositories screens.
+- **One form of address in German, Italian and Spanish** in all the texts of the app.
+
 ## [0.1.1] - The app talks to the routes the monitor really serves
 
 This release is preliminary: the app has not been tested on a real phone. It was checked against demo monitors in GitHub Actions and pictured in an emulator.

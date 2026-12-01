@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
@@ -39,6 +41,7 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
             value = url,
             onValueChange = { url = it },
             label = { Text(stringResource(R.string.settings_url)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("settings-url"),
         )
@@ -50,6 +53,7 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
             supportingText = { Text(stringResource(if (ui.settings.token.isEmpty()) R.string.settings_token_empty else R.string.settings_token_kept)) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),   // the keyboard must not learn or suggest it
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("settings-token"),
         )
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -87,6 +91,7 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
                     supportingText = { Text(stringResource(R.string.settings_password_hint)) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("settings-password"),
                 )
                 Button(onClick = { model.signIn(user, password); password = "" }, modifier = Modifier.padding(top = 8.dp).testTag("settings-signin")) { Text(stringResource(R.string.btn_sign_in)) }

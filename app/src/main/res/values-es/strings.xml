@@ -56,7 +56,7 @@
     <string name="proposal_age">Propuesta hace %1$s</string>
     <string name="proposal_expires_in">Caduca en %1$s</string>
     <string name="proposal_hash">Hash del contenido: %1$s</string>
-    <string name="proposal_link_mismatch">El enlace se hizo para un contenido distinto del que tiene ahora el monitor. Compruebe la propuesta en el monitor.</string>
+    <string name="proposal_link_mismatch">El enlace se hizo para un contenido distinto del que tiene ahora el monitor. Comprueba la propuesta en el monitor.</string>
     <string name="btn_back">Volver</string>
     <string name="settings_title">Conexión con el monitor</string>
     <string name="settings_url">Dirección del monitor</string>

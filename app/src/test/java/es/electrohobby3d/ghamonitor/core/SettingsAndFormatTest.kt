@@ -48,6 +48,12 @@ class SettingsAndFormatTest {
         repo.saveSession("ana", "msn_one")
         repo.save("https://a.example", "second-token")
         assertEquals("", repo.load().session)
+        // a session the monitor no longer accepts is over too, and only then
+        val refused = AuthState(teamMode = true, authenticated = false, bootstrap = false, user = "", role = "")
+        assertTrue(sessionIsOver(refused, "msn_old"))
+        assertFalse(sessionIsOver(refused, ""))
+        assertFalse(sessionIsOver(refused.copy(authenticated = true), "msn_good"))
+        assertFalse(sessionIsOver(refused.copy(teamMode = false), "msn_kept"))
     }
 
     @Test fun aTokenThatCannotBeOpenedIsDroppedNotGuessed() {

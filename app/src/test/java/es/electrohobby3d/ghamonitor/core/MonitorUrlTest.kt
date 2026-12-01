@@ -23,7 +23,9 @@ class MonitorUrlTest {
         for (host in listOf("localhost", "monitor.local", "10.0.0.5", "192.168.0.180", "172.16.3.4", "172.31.255.255", "127.0.0.1")) {
             val g = good("http://$host:8765")
             assertFalse(host, g.secure)
+            assertTrue(host, HttpUrlTransport.goesDirect(g.base))      // plain http never goes through a proxy
         }
+        assertFalse(HttpUrlTransport.goesDirect(good("https://monitor.example").base))
         for (host in listOf("example.com", "8.8.8.8", "172.32.0.1", "192.169.0.1", "172.15.0.1")) {
             assertEquals(host, UrlProblem.CLEAR_TEXT_OUTSIDE_HOME, bad("http://$host"))
         }
