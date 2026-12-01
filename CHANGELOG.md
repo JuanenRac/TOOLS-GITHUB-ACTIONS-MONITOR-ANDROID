@@ -9,6 +9,7 @@ All notable changes to this project are documented here.
 - **A session that ran out is forgotten when the connection is checked,** and the settings offer to sign in again instead of still saying "signed in".
 - **A late answer for a filter that is no longer chosen is dropped** on the alerts and repositories screens.
 - **One form of address in German, Italian and Spanish** in all the texts of the app.
+- **Newer build tools and Compose libraries:** the Compose bill of materials moves to 2026.11.01, which needs the Android 37.1 platform to compile, so the app now compiles against 37.1 (it still targets 37); the Android Gradle plugin and Gradle move to their latest patch versions.
 
 ## [0.1.1] - The app talks to the routes the monitor really serves
 
