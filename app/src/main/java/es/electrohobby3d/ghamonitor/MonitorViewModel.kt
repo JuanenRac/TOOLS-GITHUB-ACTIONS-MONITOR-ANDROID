@@ -27,6 +27,7 @@ import es.electrohobby3d.ghamonitor.core.TeamHealth
 import es.electrohobby3d.ghamonitor.core.UrlCheck
 import es.electrohobby3d.ghamonitor.core.UrlProblem
 import es.electrohobby3d.ghamonitor.core.loadSummary
+import es.electrohobby3d.ghamonitor.core.sessionIsOver
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,7 +108,16 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun checkConnection() {
-        call({ it.me() }) { auth -> _ui.update { it.copy(auth = auth, notice = if (auth.needsSignIn) null else Notice.CONNECTED, error = if (auth.bootstrap) ErrorKey.BOOTSTRAP else null) } }
+        call({ it.me() }) { auth ->
+            // /api/auth/me answers 200 for a session that ran out: forget it, or the settings would keep saying "signed in" and offer no way to sign in again
+            val over = sessionIsOver(auth, _ui.value.settings.session)
+            if (over) {
+                settingsRepo.forgetSession()
+                reloadSettings()
+            }
+            val problem = if (auth.bootstrap) ErrorKey.BOOTSTRAP else if (over) ErrorKey.SIGN_IN else null
+            _ui.update { it.copy(auth = auth, notice = if (auth.needsSignIn) null else Notice.CONNECTED, error = problem) }
+        }
     }
 
     /** The password goes to the monitor and nowhere else; what is kept is the session it gives back, sealed. */
@@ -192,7 +202,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadAlerts() {
         val level = _ui.value.alertLevel
-        call({ it.alerts(level) }) { list -> _ui.update { it.copy(alerts = list) } }
+        // an answer for a filter that is no longer chosen is dropped: it can arrive after the newer one
+        call({ it.alerts(level) }) { list -> _ui.update { if (it.alertLevel == level) it.copy(alerts = list) else it } }
     }
 
     fun setAlertLevel(level: String?) {
@@ -203,7 +214,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     fun loadRepos(filter: String = _ui.value.repoFilter) {
         val text = filter.trim().take(80)
         _ui.update { it.copy(repoFilter = text) }
-        call({ it.teamHealth(text) }) { team -> _ui.update { it.copy(repos = team) } }
+        call({ it.teamHealth(text) }) { team -> _ui.update { if (it.repoFilter == text) it.copy(repos = team) else it } }
     }
 
     fun loadProposals() = call({ it.proposals() }) { list -> _ui.update { it.copy(proposals = list) } }

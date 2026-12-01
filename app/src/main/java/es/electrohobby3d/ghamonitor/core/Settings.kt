@@ -22,6 +22,9 @@ data class MonitorSettings(val baseUrl: String, val token: String, val session: 
     val configured: Boolean get() = baseUrl.isNotEmpty() && token.isNotEmpty()
 }
 
+/** True when a kept session is no longer accepted: the monitor asks to sign in although one was sent with the question. */
+fun sessionIsOver(auth: AuthState, session: String): Boolean = auth.needsSignIn && session.isNotEmpty()
+
 class SettingsRepository(private val store: KeyValueStore, private val box: SecretBox) {
     /** What is kept; a token that cannot be opened is dropped (it is not guessed). */
     fun load(): MonitorSettings = MonitorSettings(store.get(KEY_URL).orEmpty(), open(KEY_TOKEN), open(KEY_SESSION), store.get(KEY_USER).orEmpty())

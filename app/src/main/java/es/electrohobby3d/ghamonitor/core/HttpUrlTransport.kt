@@ -6,12 +6,14 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.Proxy
 import java.net.URL
 
 class HttpUrlTransport(private val api: ApiConfig) : Transport {
     @Throws(IOException::class)
     override fun send(method: String, url: String, headers: Map<String, String>, body: String?): HttpResult {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val target = URL(url)
+        val connection = (if (goesDirect(url)) target.openConnection(Proxy.NO_PROXY) else target.openConnection()) as HttpURLConnection
         try {
             connection.requestMethod = method
             connection.connectTimeout = api.connectTimeoutMs
@@ -33,6 +35,9 @@ class HttpUrlTransport(private val api: ApiConfig) : Transport {
     }
 
     companion object {
+        /** Plain http is only used on the home network: it never goes through the proxy of the phone, which would read the token. https may use it (it only sees the tunnel). */
+        fun goesDirect(url: String): Boolean = url.startsWith("http://", ignoreCase = true)
+
         /** Reads at most [limit] bytes; one more byte than that is an error (an answer that large is not from a monitor). */
         @Throws(IOException::class)
         fun readLimited(stream: InputStream, limit: Int): ByteArray {
