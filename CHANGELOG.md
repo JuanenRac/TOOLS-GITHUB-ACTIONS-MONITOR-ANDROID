@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The control character pattern of the lessons linter is written with escapes** in a raw string, so the code scanner no longer reports a suspicious character range; the set of characters it finds is the same and a test fixes it.
 - **Code scanning of the repository:** a CodeQL workflow reads the Kotlin of the app, the Python of the tools and the workflows every week and on each push to main; its findings are warnings in the Security tab and it does not gate merges. The Kotlin is analysed from a real compile of the debug build.
 - **A lessons tab, read only and off by default:** the settings have a switch that adds a sixth tab with the lessons the monitor keeps about the failures of the CI (the ones that apply now and the whole library, each with what to do and its guard). It reads `/api/ai/lessons`, shows the text as data and never as an order, and the number of lessons one list shows is set in `app_config.json`. The text of each lesson is in the language of the monitor; the rest is in the eight languages of the app.
 - **The token and the password are typed as passwords:** the phone keyboard no longer learns or suggests them; the address field uses the keyboard for addresses.

@@ -63,5 +63,18 @@ class ApkWorkflowTests(unittest.TestCase):
         self.assertIn("environment: release", draft)
 
 
+class ControlCharacterPatternTests(unittest.TestCase):
+    """The pattern that finds control characters in a string keeps the same set after it was written with escapes."""
+
+    def test_the_control_pattern_matches_exactly_the_non_whitespace_control_characters(self) -> None:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import lessons_lint
+        for code in range(0x00, 0x80):
+            expected = code in (*range(0x01, 0x09), 0x0B, 0x0C, *range(0x0E, 0x20))
+            self.assertEqual(bool(lessons_lint.CONTROL.search(chr(code))), expected, hex(code))
+        self.assertIsNone(lessons_lint.CONTROL.search("plain text, tab\t, line\n and return\r"))
+
+
 if __name__ == "__main__":
     unittest.main()
