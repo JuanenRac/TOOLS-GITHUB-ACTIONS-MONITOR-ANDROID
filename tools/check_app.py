@@ -8,7 +8,7 @@
 
   strings      the eight language folders (en, es, de, fr, it, ja, zh, pt) hold exactly the same keys, with the same %n$s placeholders, and every string is well-formed XML
   resources    every R.string.<name> the Kotlin code uses exists, and every string is used somewhere
-  config       app/src/main/assets/app_config.json has every endpoint the code calls, under /api/, and the push defaults are the conservative ones (off, critical only)
+  config       app/src/main/assets/app_config.json has every endpoint the code calls, under /api/, and the push and lessons defaults are the conservative ones (off; push critical only)
   secrets      no Firebase config, keystore or key file is in the tree, and no file under app/ carries a token-looking value
   manifest     the version in the manifest, in VERSION and in app/build.gradle.kts is the same
 
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app" / "src" / "main" / "res"
 KOTLIN = ROOT / "app" / "src" / "main" / "java"
 LANG_FOLDERS = ("values", "values-es", "values-de", "values-fr", "values-it", "values-ja", "values-zh", "values-pt")
-REQUIRED_ENDPOINTS = ("auth_me", "login", "logout", "health", "accounts", "alerts", "team_health", "proposals")
+REQUIRED_ENDPOINTS = ("auth_me", "login", "logout", "health", "accounts", "alerts", "team_health", "proposals", "lessons")
 PLACEHOLDER = re.compile(r"%(\d+)\$[sd]")
 FORBIDDEN_NAMES = ("google-services.json", "GoogleService-Info.plist")
 FORBIDDEN_SUFFIXES = (".jks", ".keystore", ".p12", ".pem", ".key")
@@ -96,6 +96,8 @@ def check_config(problems: list[str]) -> None:
         problems.append("config: push.enabled_by_default must be false")
     if push.get("only_level") != "critical":
         problems.append("config: push.only_level must be critical")
+    if config.get("lessons", {}).get("enabled_by_default") is not False:
+        problems.append("config: lessons.enabled_by_default must be false")
 
 
 def check_secrets(problems: list[str]) -> None:

@@ -46,7 +46,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Bildprüfung, die leichten Prüfungen der App (acht Sprachen, Ressourcen, Geheimnisse) und ihre Tests laufen im CI. |
-| Regeln und Monitor-Client | 🟡 | 64 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
+| Regeln und Monitor-Client | 🟡 | 71 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
 | Ansichten und Keystore | 🟠 | In einem Emulator gegen einen Demo-Monitor fotografiert; nie auf einem Telefon ausgeführt. |
 | Push-Benachrichtigungen | 🔴 | Der Monitor hat keinen Push-Dienst: Die App bietet keinen Schalter und fragt keine Berechtigung ab. |
 | Routen des Monitors | 🟡 | Gegen den Demo-Monitor des in `.github/workflows/ci.yml` festgelegten Commits geprüft; nicht gegen einen Monitor im Alltag. |
@@ -72,7 +72,7 @@ Wie die Teile dieses Repositorys zusammenpassen: wer es nutzt, was es enthält u
 
 ## ✨ Funktionen
 
-* Fünf Ansichten: Übersicht, Warnungen (Filter nach Stufe), Repositories (nach Risiko sortiert, Suche nach Namen), Vorschläge (offene oder alle, mit Details) und Einstellungen.
+* Fünf Ansichten: Übersicht, Warnungen (Filter nach Stufe), Repositories (nach Risiko sortiert, Suche nach Namen), Vorschläge (offene oder alle, mit Details) und Einstellungen; eine sechste, Lektionen (nur lesen), erscheint nur, wenn Sie sie in den Einstellungen einschalten (standardmäßig aus).
 * An- und Abmelden, wenn der Monitor im Teammodus arbeitet; jede Ablehnung des Monitors hat ihre eigene Meldung.
 * Links `ghamon://proposal/<id>?hash=<hex>` öffnen einen Vorschlag und warnen, wenn sich sein Inhalt seit dem Erstellen des Links geändert hat.
 * Acht Sprachen, die der Sprache des Telefons folgen: Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und europäisches Portugiesisch.
@@ -117,7 +117,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-64 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 11 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
+71 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 11 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
 
 ## 🏗️ Build und Veröffentlichung
 

@@ -21,6 +21,23 @@ class SettingsAndFormatTest {
         assertTrue(loaded.configured)
     }
 
+    @Test fun theLessonsTabIsOffUntilThePersonTurnsItOn() {
+        val store = MemoryStore()
+        val repo = SettingsRepository(store, ReverseBox())
+        assertFalse(repo.load().showLessons)
+        repo.setShowLessons(true)
+        assertTrue(SettingsRepository(store, ReverseBox()).load().showLessons)
+        repo.setShowLessons(false)
+        assertFalse(repo.load().showLessons)
+    }
+
+    @Test fun theChoiceOfThePersonBeatsTheDefaultOfTheConfiguration() {
+        val store = MemoryStore()
+        assertTrue(SettingsRepository(store, ReverseBox(), showLessonsByDefault = true).load().showLessons)
+        SettingsRepository(store, ReverseBox(), showLessonsByDefault = true).setShowLessons(false)
+        assertFalse(SettingsRepository(store, ReverseBox(), showLessonsByDefault = true).load().showLessons)
+    }
+
     @Test fun savingTheSameAddressWithABlankTokenKeepsTokenAndSession() {
         val repo = SettingsRepository(MemoryStore(), ReverseBox())
         repo.save("https://a.example", "first-token")

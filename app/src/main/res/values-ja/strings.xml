@@ -75,6 +75,17 @@
     <string name="btn_sign_in">サインイン</string>
     <string name="btn_sign_out">サインアウト</string>
     <string name="settings_saved">保存しました。</string>
+    <string name="tab_lessons">教訓</string>
+    <string name="lessons_subtitle">CIの失敗から得た教訓です。閲覧のみ。</string>
+    <string name="lessons_apply_now">今すぐ適用</string>
+    <string name="lessons_library">すべての教訓</string>
+    <string name="lessons_off">モニターで教訓ブックがオフになっています。</string>
+    <string name="lessons_do">対処: %1$s</string>
+    <string name="lessons_guard">ガード: %1$s</string>
+    <string name="lessons_why">理由: %1$s</string>
+    <string name="lessons_seen">7日間に%1$d件の失敗</string>
+    <string name="settings_lessons">教訓タブ</string>
+    <string name="settings_lessons_hint">モニターの教訓を表示する閲覧専用のタブを表示します。初期設定ではオフです。</string>
     <string name="settings_token_forgotten">トークンをこの端末から削除しました。</string>
     <string name="settings_help_title">モニター側で必要な設定</string>
     <string name="settings_help">モニター側: listen.network を有効にし、このアドレスが名前の場合は listen.allowed_hosts に追加して、ネットワークモードのアクセストークンを使います (起動のたびに変わらないように MONITOR_ACCESS_TOKEN に設定します)。ユーザーを使う場合 (チームモード) は auth.allow_bearer も有効にします。</string>

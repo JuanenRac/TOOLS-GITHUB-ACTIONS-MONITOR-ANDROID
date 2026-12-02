@@ -75,6 +75,17 @@
     <string name="btn_sign_in">Sign in</string>
     <string name="btn_sign_out">Sign out</string>
     <string name="settings_saved">Saved.</string>
+    <string name="tab_lessons">Lessons</string>
+    <string name="lessons_subtitle">What the CI failures taught. Read only.</string>
+    <string name="lessons_apply_now">Apply now</string>
+    <string name="lessons_library">All lessons</string>
+    <string name="lessons_off">The book of lessons is off on the monitor.</string>
+    <string name="lessons_do">What to do: %1$s</string>
+    <string name="lessons_guard">Guard: %1$s</string>
+    <string name="lessons_why">Why: %1$s</string>
+    <string name="lessons_seen">%1$d failures in 7 days</string>
+    <string name="settings_lessons">Lessons tab</string>
+    <string name="settings_lessons_hint">Shows a read-only tab with the lessons of the monitor. Off by default.</string>
     <string name="settings_token_forgotten">The token was removed from this phone.</string>
     <string name="settings_help_title">What the monitor needs</string>
     <string name="settings_help">On the monitor: turn on listen.network, put this address in listen.allowed_hosts if it is a name, and use the access token of the network mode (set it in MONITOR_ACCESS_TOKEN so it does not change at each start). With users (team mode), turn on auth.allow_bearer as well.</string>

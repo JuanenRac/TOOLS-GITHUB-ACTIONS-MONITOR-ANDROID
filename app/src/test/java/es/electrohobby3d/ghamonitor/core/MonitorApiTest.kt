@@ -29,6 +29,23 @@ class MonitorApiTest {
         throw IllegalStateException()
     }
 
+    @Test fun theLessonsAreReadAndCappedByTheConfiguration() {
+        val rows = (1..(config.lessons.maxShown + 5)).joinToString(",") { """{"category":"c$it","what":"w","why":"","do":"d","guard":"","source":"built-in"}""" }
+        val body = """{"schema":1,"enabled":true,"apply_now":[{"category":"test","reason":"open","repos":["a","b"],"n7":3,"trend":"up","what":"w","do":"d"}],"library":[$rows]}"""
+        val transport = FakeTransport.ok(body)
+        val list = api(transport).lessons()
+        assertEquals("https://gha.example/api/ai/lessons", transport.requests.single().url)
+        assertEquals(config.lessons.maxShown, list.library.size)
+        val now = list.applyNow.single()
+        assertEquals(listOf("a", "b"), now.repos)
+        assertEquals(3, now.failures7d)
+        assertEquals("d", now.todo)
+    }
+
+    @Test fun anAnswerWithoutTheLibraryIsUnreadable() {
+        assertEquals(ErrorKey.BAD_RESPONSE, failure { api(FakeTransport.ok("""{"schema":1,"enabled":true}""")).lessons() }.key)
+    }
+
     @Test fun theAccessTokenTravelsInItsOwnHeader() {
         val transport = FakeTransport.ok(health)
         api(transport).health()

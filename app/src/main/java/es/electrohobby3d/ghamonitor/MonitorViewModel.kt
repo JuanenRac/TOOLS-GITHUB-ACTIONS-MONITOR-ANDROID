@@ -15,6 +15,7 @@ import es.electrohobby3d.ghamonitor.core.ConfigException
 import es.electrohobby3d.ghamonitor.core.DeepLink
 import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.HttpUrlTransport
+import es.electrohobby3d.ghamonitor.core.LessonList
 import es.electrohobby3d.ghamonitor.core.MonitorApi
 import es.electrohobby3d.ghamonitor.core.MonitorSettings
 import es.electrohobby3d.ghamonitor.core.MonitorUrl
@@ -57,6 +58,7 @@ data class UiState(
     val repos: TeamHealth? = null,
     val repoFilter: String = "",
     val proposals: ProposalList? = null,
+    val lessons: LessonList? = null,
     val proposalFilter: String? = null,
     val detail: ProposalDetail? = null,
 )
@@ -66,7 +68,6 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         const val PREFS = "ghamonitor_settings"
     }
 
-    private val settingsRepo = SettingsRepository(PreferencesStore(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)), KeystoreBox())
     private val config: AppConfig? = try {
         AppConfig.parse(app.assets.open("app_config.json").bufferedReader().use { it.readText() })
     } catch (e: ConfigException) {
@@ -74,6 +75,9 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: IOException) {
         null
     }
+    private val settingsRepo = SettingsRepository(
+        PreferencesStore(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)), KeystoreBox(), showLessonsByDefault = config?.lessons?.enabledByDefault ?: false,
+    )
 
     private val _ui = MutableStateFlow(UiState(configProblem = config == null))
     val ui: StateFlow<UiState> = _ui.asStateFlow()
@@ -91,7 +95,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         val cfg = config ?: return
         val settings = settingsRepo.load()
         api = if (settings.configured) MonitorApi(settings.baseUrl, settings.token, settings.session, HttpUrlTransport(cfg.api), cfg) else null
-        _ui.update { it.copy(settings = settings, loading = false, auth = null, summary = null, alerts = null, repos = null, proposals = null, detail = null) }
+        _ui.update { it.copy(settings = settings, loading = false, auth = null, summary = null, alerts = null, repos = null, proposals = null, lessons = null, detail = null) }
     }
 
     /** Keeps the address and the token, then asks the monitor who we are: that says whether the token is right and whether it also asks a person to sign in. */
@@ -218,6 +222,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun loadProposals() = call({ it.proposals() }) { list -> _ui.update { it.copy(proposals = list) } }
+
+    fun loadLessons() = call({ it.lessons() }) { list -> _ui.update { it.copy(lessons = list) } }
+
+    /** The lessons tab is only there when this is on; turning it off forgets what was read. */
+    fun setShowLessons(on: Boolean) {
+        settingsRepo.setShowLessons(on)
+        _ui.update { it.copy(settings = it.settings.copy(showLessons = on), lessons = null) }
+    }
 
     fun setProposalFilter(status: String?) { _ui.update { it.copy(proposalFilter = status) } }
 

@@ -75,6 +75,17 @@
     <string name="btn_sign_in">Accedi</string>
     <string name="btn_sign_out">Esci</string>
     <string name="settings_saved">Salvato.</string>
+    <string name="tab_lessons">Lezioni</string>
+    <string name="lessons_subtitle">Ciò che hanno insegnato i fallimenti della CI. Sola lettura.</string>
+    <string name="lessons_apply_now">Da applicare ora</string>
+    <string name="lessons_library">Tutte le lezioni</string>
+    <string name="lessons_off">Il libro delle lezioni è disattivato sul monitor.</string>
+    <string name="lessons_do">Cosa fare: %1$s</string>
+    <string name="lessons_guard">Guardia: %1$s</string>
+    <string name="lessons_why">Perché: %1$s</string>
+    <string name="lessons_seen">%1$d errori in 7 giorni</string>
+    <string name="settings_lessons">Scheda delle lezioni</string>
+    <string name="settings_lessons_hint">Mostra una scheda di sola lettura con le lezioni del monitor. Disattivata per impostazione predefinita.</string>
     <string name="settings_token_forgotten">Il token è stato rimosso da questo telefono.</string>
     <string name="settings_help_title">Cosa serve sul monitor</string>
     <string name="settings_help">Sul monitor: attiva listen.network, aggiungi questo indirizzo a listen.allowed_hosts se è un nome e usa il token di accesso della modalità rete (impostalo in MONITOR_ACCESS_TOKEN perché non cambi a ogni avvio). Con gli utenti (modalità team) attiva anche auth.allow_bearer.</string>

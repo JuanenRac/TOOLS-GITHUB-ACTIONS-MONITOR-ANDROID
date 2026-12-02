@@ -78,6 +78,9 @@ class MonitorApi(
         if (e.key == ErrorKey.NOT_FOUND) emptyList() else throw e
     }
 
+    /** The lessons of the failures of the CI, read only. A monitor that is not the complete edition does not have the route. */
+    fun lessons(): LessonList = read("lessons", emptyList(), Parsers::lessons).let { it.copy(applyNow = it.applyNow.take(config.lessons.maxShown), library = it.library.take(config.lessons.maxShown)) }
+
     fun proposals(): ProposalList = read("proposals", emptyList(), Parsers::proposals)
 
     private fun <T> read(endpoint: String, query: List<Pair<String, String?>>, parse: (JSONObject) -> T): T =

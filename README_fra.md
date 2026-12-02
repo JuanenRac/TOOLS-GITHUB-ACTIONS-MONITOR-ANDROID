@@ -46,7 +46,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images, les contrôles légers de l'application (huit langues, ressources, secrets) et leurs tests s'exécutent dans la CI. |
-| Règles et client du moniteur | 🟡 | 64 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
+| Règles et client du moniteur | 🟡 | 71 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
 | Écrans et Keystore | 🟠 | Photographiés dans un émulateur contre un moniteur de démonstration ; jamais exécutés sur un téléphone. |
 | Notifications push | 🔴 | Le moniteur n’a pas de service push : l’application ne propose ni interrupteur ni demande d’autorisation. |
 | Routes du moniteur | 🟡 | Vérifiées contre le moniteur de démonstration du commit fixé dans `.github/workflows/ci.yml` ; pas contre un moniteur en usage quotidien. |
@@ -72,7 +72,7 @@ Comment les parties de ce dépôt s'articulent : qui l'utilise, ce qu'il contien
 
 ## ✨ Fonctionnalités
 
-* Cinq écrans : résumé, alertes (filtre par niveau), dépôts (classés par risque, recherche par nom), propositions (en attente ou toutes, avec détail) et réglages.
+* Cinq écrans : résumé, alertes (filtre par niveau), dépôts (classés par risque, recherche par nom), propositions (en attente ou toutes, avec détail) et réglages ; une sixième, les leçons (lecture seule), n’apparaît que si vous l’activez dans les réglages (désactivée par défaut).
 * Connexion et déconnexion quand le moniteur fonctionne en mode équipe ; chaque refus du moniteur a son propre message.
 * Les liens `ghamon://proposal/<id>?hash=<hex>` ouvrent une proposition et préviennent si son contenu a changé depuis la création du lien.
 * Huit langues qui suivent la langue du téléphone : anglais, espagnol, allemand, français, italien, japonais, chinois et portugais du Portugal.
@@ -117,7 +117,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-64 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
+71 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
 
 ## 🏗️ Compilation et publication
 

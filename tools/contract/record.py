@@ -65,6 +65,7 @@ def answers():
     take("alerts", ONE, "/api/alerts")
     take("team_health", ONE, "/api/team/health")
     take("proposals", ONE, "/api/ai/actions")
+    take("lessons", ONE, "/api/ai/lessons")
     take("accounts_single", ONE, "/api/accounts")
     take("access_refused", ONE, "/api/alerts", token="not-the-token-of-the-demo")
     take("host_refused", ONE, "/api/alerts", host="other.example:19801")

@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
         const val TAB_REPOS = 2
         const val TAB_PROPOSALS = 3
         const val TAB_SETTINGS = 4
+        const val TAB_LESSONS = 5      // only shown when the person turns it on in the settings
     }
 
     private val model: MonitorViewModel by viewModels()
