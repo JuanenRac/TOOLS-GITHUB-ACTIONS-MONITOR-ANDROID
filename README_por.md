@@ -46,7 +46,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens, as verificações leves da aplicação (oito idiomas, recursos, segredos) e os respetivos testes correm no CI. |
-| Regras e cliente do monitor | 🟡 | Estão escritos 103 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
+| Regras e cliente do monitor | 🟡 | Estão escritos 104 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
 | Ecrãs e Keystore | 🟠 | Fotografados num emulador contra um monitor de demonstração; nunca executados num telemóvel. |
 | Notificações push | 🔴 | O monitor não tem serviço push: a aplicação não oferece interruptor nem pede permissão. |
 | Rotas do monitor | 🟡 | Verificadas contra o monitor de demonstração do commit fixado em `.github/workflows/ci.yml`; não contra um monitor em uso diário. |
@@ -119,7 +119,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-103 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
+104 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
 
 ## 🏗️ Compilação e publicação
 

@@ -46,7 +46,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini, i controlli leggeri dell'app (otto lingue, risorse, segreti) e i loro test vengono eseguiti nella CI. |
-| Regole e client del monitor | 🟡 | Sono scritti 103 test unitari JVM, tra cui il client contro risposte registrate da un monitor dimostrativo; la CI li esegue con Gradle, controlla quanti ne sono stati eseguiti e lancia il client contro monitor dimostrativi in esecuzione. |
+| Regole e client del monitor | 🟡 | Sono scritti 104 test unitari JVM, tra cui il client contro risposte registrate da un monitor dimostrativo; la CI li esegue con Gradle, controlla quanti ne sono stati eseguiti e lancia il client contro monitor dimostrativi in esecuzione. |
 | Schermate e Keystore | 🟠 | Fotografate in un emulatore contro un monitor dimostrativo; mai eseguite su un telefono. |
 | Notifiche push | 🔴 | Il monitor non ha un servizio push: l’app non offre alcun interruttore e non chiede permessi. |
 | Percorsi del monitor | 🟡 | Verificati contro il monitor dimostrativo del commit fissato in `.github/workflows/ci.yml`; non contro un monitor in uso quotidiano. |
@@ -119,7 +119,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-103 test unitari girano sulla JVM (`./gradlew testDebugUnitTest`) senza telefono: il client contro risposte registrate da un monitor dimostrativo, i rifiuti, i link, le impostazioni e la regola push. Cinque parlano con monitor dimostrativi in esecuzione e vengono saltati se il job CI "contract" non li avvia. 11 test Python coprono il repository e i controlli leggeri dell’app. Nulla è stato eseguito su un telefono.
+104 test unitari girano sulla JVM (`./gradlew testDebugUnitTest`) senza telefono: il client contro risposte registrate da un monitor dimostrativo, i rifiuti, i link, le impostazioni e la regola push. Cinque parlano con monitor dimostrativi in esecuzione e vengono saltati se il job CI "contract" non li avvia. 11 test Python coprono il repository e i controlli leggeri dell’app. Nulla è stato eseguito su un telefono.
 
 ## 🏗️ Compilazione e rilascio
 

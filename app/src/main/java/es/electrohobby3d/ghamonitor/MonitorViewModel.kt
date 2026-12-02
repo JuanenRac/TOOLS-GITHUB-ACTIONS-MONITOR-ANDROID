@@ -207,11 +207,13 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Checks the address for its kind, then keeps the server. [id] blank makes a new one. */
-    fun saveProfile(id: String, name: String, kind: ProfileKind, url: String, token: String, pin: String, headerName: String, headerValue: String) {
+    fun saveProfile(
+        id: String, name: String, kind: ProfileKind, url: String, token: String, pin: String, headerName: String, headerValue: String, headerName2: String = "", headerValue2: String = "",
+    ) {
         when (val checked = MonitorUrl.checkRemote(kind, url)) {
             is UrlCheck.Bad -> _ui.update { it.copy(profileUrlProblem = checked.reason, profileProblem = null, notice = null) }
             is UrlCheck.Good -> {
-                val problem = profileRepo.save(id, name, kind, checked.base, token, pin, headerName, headerValue)
+                val problem = profileRepo.save(id, name, kind, checked.base, token, pin, headerName, headerValue, headerName2, headerValue2)
                 reloadSettings()
                 _ui.update { it.copy(profileUrlProblem = null, profileProblem = problem, notice = if (problem == null) Notice.PROFILE_SAVED else null, error = null) }
             }

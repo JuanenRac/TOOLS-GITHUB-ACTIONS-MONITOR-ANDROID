@@ -67,7 +67,7 @@ jobs:
       - name: Unit tests and lint
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon
       - name: The number of tests that ran is the one the README states
-        run: python -I tools/check_app.py --junit app/build/test-results/testDebugUnitTest 103
+        run: python -I tools/check_app.py --junit app/build/test-results/testDebugUnitTest 104
       - name: Keep the reports of the tests and of lint
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -46,7 +46,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images, les contrôles légers de l'application (huit langues, ressources, secrets) et leurs tests s'exécutent dans la CI. |
-| Règles et client du moniteur | 🟡 | 103 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
+| Règles et client du moniteur | 🟡 | 104 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
 | Écrans et Keystore | 🟠 | Photographiés dans un émulateur contre un moniteur de démonstration ; jamais exécutés sur un téléphone. |
 | Notifications push | 🔴 | Le moniteur n’a pas de service push : l’application ne propose ni interrupteur ni demande d’autorisation. |
 | Routes du moniteur | 🟡 | Vérifiées contre le moniteur de démonstration du commit fixé dans `.github/workflows/ci.yml` ; pas contre un moniteur en usage quotidien. |
@@ -119,7 +119,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-103 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
+104 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
 
 ## 🏗️ Compilation et publication
 

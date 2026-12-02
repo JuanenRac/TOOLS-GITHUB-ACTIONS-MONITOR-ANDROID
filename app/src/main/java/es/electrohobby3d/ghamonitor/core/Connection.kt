@@ -22,7 +22,7 @@ enum class ProfileKind(val code: String) {
 }
 
 /** What is kept in clear about a remote server; its token and its extra header value are sealed apart. */
-data class RemoteProfile(val id: String, val name: String, val kind: ProfileKind, val baseUrl: String, val pin: String = "", val headerName: String = "")
+data class RemoteProfile(val id: String, val name: String, val kind: ProfileKind, val baseUrl: String, val pin: String = "", val headerName: String = "", val headerName2: String = "")
 
 /** A place the monitor can be reached at, with everything needed to ask it. [id] is "home" or the id of a profile; [kindRank] orders the remote ones. */
 data class Endpoint(
@@ -54,7 +54,7 @@ class ProfileRepository(
                 val kind = ProfileKind.parse(o.optString("kind")) ?: return@mapNotNull null
                 val id = o.optString("id")
                 if (!ID.matches(id)) return@mapNotNull null
-                RemoteProfile(id, o.optString("name"), kind, o.optString("url"), o.optString("pin"), o.optString("header"))
+                RemoteProfile(id, o.optString("name"), kind, o.optString("url"), o.optString("pin"), o.optString("header"), o.optString("header2"))
             }
         } catch (e: JSONException) {
             emptyList()
@@ -68,8 +68,9 @@ class ProfileRepository(
         val token = open(KEY_TOKEN + profile.id)
         if (token.isEmpty()) return null
         val pins = if (profile.pin.isEmpty()) emptyList() else listOfNotNull(CertPin.parse(profile.pin))
-        val value = if (profile.headerName.isEmpty()) "" else open(KEY_HEADER + profile.id)
-        val headers = if (value.isEmpty()) emptyMap() else mapOf(profile.headerName to value)
+        val headers = LinkedHashMap<String, String>()
+        if (profile.headerName.isNotEmpty()) open(KEY_HEADER + profile.id).let { if (it.isNotEmpty()) headers[profile.headerName] = it }
+        if (profile.headerName2.isNotEmpty()) open(KEY_HEADER2 + profile.id).let { if (it.isNotEmpty()) headers[profile.headerName2] = it }
         return Endpoint(profile.id, profile.name, profile.baseUrl, token, pins, headers, remote = true, kindRank = profile.kind.ordinal)
     }
 
@@ -77,7 +78,10 @@ class ProfileRepository(
      * Keeps a remote server. [address] was already checked by [MonitorUrl.checkRemote]. A blank [token] keeps the stored one, but only while the address is the same: with another
      * address the old token and header value are dropped, so they never go to a host they were not typed for. [id] blank makes a new server.
      */
-    fun save(id: String, name: String, kind: ProfileKind, address: String, token: String, pin: String, headerName: String, headerValue: String): ProfileProblem? {
+    fun save(
+        id: String, name: String, kind: ProfileKind, address: String, token: String, pin: String, headerName: String, headerValue: String,
+        headerName2: String = "", headerValue2: String = "",
+    ): ProfileProblem? {
         val current = list()
         val existing = current.firstOrNull { it.id == id }
         if (existing == null && current.size >= maxProfiles) return ProfileProblem.LIMIT_REACHED
@@ -88,6 +92,8 @@ class ProfileRepository(
         if (cleanPin.isNotEmpty() && parsedPin == null) return ProfileProblem.PIN_INVALID
         val cleanHeader = headerName.trim()
         if (cleanHeader.isNotEmpty() && !headerAllowed(cleanHeader)) return ProfileProblem.HEADER_INVALID
+        val cleanHeader2 = headerName2.trim()
+        if (cleanHeader2.isNotEmpty() && (!headerAllowed(cleanHeader2) || cleanHeader2.equals(cleanHeader, ignoreCase = true))) return ProfileProblem.HEADER_INVALID
         val sameAddress = existing != null && existing.baseUrl == address
         val keepsToken = existing != null && sameAddress && hasToken(existing.id)
         if (token.isBlank() && !keepsToken) return ProfileProblem.TOKEN_EMPTY
@@ -95,10 +101,12 @@ class ProfileRepository(
         if (!sameAddress) {
             store.remove(KEY_TOKEN + finalId)
             store.remove(KEY_HEADER + finalId)
+            store.remove(KEY_HEADER2 + finalId)
         }
         if (token.isNotBlank()) store.put(KEY_TOKEN + finalId, box.seal(token.trim()))
         if (cleanHeader.isEmpty()) store.remove(KEY_HEADER + finalId) else if (headerValue.isNotBlank()) store.put(KEY_HEADER + finalId, box.seal(headerValue.trim()))
-        val profile = RemoteProfile(finalId, cleanName, kind, address, if (parsedPin == null) "" else CertPin.toText(parsedPin), cleanHeader)
+        if (cleanHeader2.isEmpty()) store.remove(KEY_HEADER2 + finalId) else if (headerValue2.isNotBlank()) store.put(KEY_HEADER2 + finalId, box.seal(headerValue2.trim()))
+        val profile = RemoteProfile(finalId, cleanName, kind, address, if (parsedPin == null) "" else CertPin.toText(parsedPin), cleanHeader, cleanHeader2)
         write(current.filter { it.id != finalId } + profile)
         return null
     }
@@ -106,12 +114,13 @@ class ProfileRepository(
     fun delete(id: String) {
         store.remove(KEY_TOKEN + id)
         store.remove(KEY_HEADER + id)
+        store.remove(KEY_HEADER2 + id)
         write(list().filter { it.id != id })
     }
 
     private fun write(profiles: List<RemoteProfile>) {
         val array = JSONArray()
-        for (p in profiles) array.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind.code).put("url", p.baseUrl).put("pin", p.pin).put("header", p.headerName))
+        for (p in profiles) array.put(JSONObject().put("id", p.id).put("name", p.name).put("kind", p.kind.code).put("url", p.baseUrl).put("pin", p.pin).put("header", p.headerName).put("header2", p.headerName2))
         store.put(KEY_LIST, array.toString())
     }
 
@@ -124,6 +133,7 @@ class ProfileRepository(
         const val KEY_LIST = "remote_profiles"
         const val KEY_TOKEN = "remote_token_sealed_"
         const val KEY_HEADER = "remote_header_sealed_"
+        const val KEY_HEADER2 = "remote_header2_sealed_"
         private val ID = Regex("^[a-z0-9]{1,16}\$")
         private val HEADER = Regex("^[A-Za-z0-9-]{1,60}\$")
         private val FORBIDDEN_HEADERS = setOf("authorization", "x-monitor-access", "host", "cookie", "content-length", "content-type", "accept", "transfer-encoding", "connection")

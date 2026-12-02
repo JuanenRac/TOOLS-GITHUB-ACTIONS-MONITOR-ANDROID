@@ -68,6 +68,19 @@ class RemoteAccessTest {
         assertTrue(endpoint.remote)
     }
 
+    @Test fun twoExtraHeadersAreKeptSealedForTheServiceTokenOfATunnel() {
+        val store = MemoryStore()
+        val repo = repo(store)
+        assertNull(repo.save("", "Tunnel", ProfileKind.TUNNEL, "https://t.example", "tok", "", "CF-Access-Client-Id", "id-secret", "CF-Access-Client-Secret", "sec-secret"))
+        assertTrue(store.map.values.none { it.contains("id-secret") || it.contains("sec-secret") })
+        val profile = repo.list().single()
+        assertEquals(mapOf("CF-Access-Client-Id" to "id-secret", "CF-Access-Client-Secret" to "sec-secret"), repo.endpoint(profile)!!.extraHeaders)
+        // the two names must differ, whatever their case
+        assertEquals(ProfileProblem.HEADER_INVALID, repo.save("", "x", ProfileKind.TUNNEL, "https://t.example", "tok", "", "A-B", "1", "a-b", "2"))
+        repo.delete(profile.id)
+        assertTrue(store.map.keys.none { it.startsWith(ProfileRepository.KEY_HEADER) || it.startsWith(ProfileRepository.KEY_HEADER2) })
+    }
+
     @Test fun editingKeepsTheTokenOnlyWhileTheAddressIsTheSame() {
         val repo = repo()
         save(repo, token = "first", header = "CF-Access-Client-Id", value = "v1")

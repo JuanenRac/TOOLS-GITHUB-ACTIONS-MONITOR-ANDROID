@@ -113,6 +113,8 @@ private fun ProfileForm(profile: RemoteProfile?, ui: UiState, model: MonitorView
     var pin by remember(profile?.id) { mutableStateOf(profile?.pin ?: "") }
     var headerName by remember(profile?.id) { mutableStateOf(profile?.headerName ?: "") }
     var headerValue by remember(profile?.id) { mutableStateOf("") }
+    var headerName2 by remember(profile?.id) { mutableStateOf(profile?.headerName2 ?: "") }
+    var headerValue2 by remember(profile?.id) { mutableStateOf("") }
     LaunchedEffect(ui.notice) { if (ui.notice == Notice.PROFILE_SAVED) close() }
     val hasToken = profile != null && profile.id in ui.profilesWithToken
     OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text(stringResource(R.string.profile_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile-name"))
@@ -159,10 +161,26 @@ private fun ProfileForm(profile: RemoteProfile?, ui: UiState, model: MonitorView
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
+    OutlinedTextField(
+        value = headerName2,
+        onValueChange = { headerName2 = it.take(60) },
+        label = { Text(stringResource(R.string.profile_header_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    )
+    OutlinedTextField(
+        value = headerValue2,
+        onValueChange = { headerValue2 = it.take(300) },
+        label = { Text(stringResource(R.string.profile_header_value)) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+    )
     ui.profileProblem?.let { Text(stringResource(it.res()), color = MaterialTheme.colorScheme.error) }
     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-            onClick = { model.saveProfile(profile?.id ?: "", name, kind, url, token, pin, headerName, headerValue); token = ""; headerValue = "" },
+            onClick = { model.saveProfile(profile?.id ?: "", name, kind, url, token, pin, headerName, headerValue, headerName2, headerValue2); token = ""; headerValue = ""; headerValue2 = "" },
             modifier = Modifier.testTag("profile-save"),
         ) { Text(stringResource(R.string.btn_profile_save)) }
         OutlinedButton(onClick = close) { Text(stringResource(R.string.btn_back)) }
