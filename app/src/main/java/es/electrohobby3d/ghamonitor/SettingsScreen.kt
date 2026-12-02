@@ -67,7 +67,7 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
             Notice.TOKEN_FORGOTTEN -> Text(stringResource(R.string.settings_token_forgotten), modifier = Modifier.padding(top = 8.dp))
             Notice.CONNECTED -> Text(stringResource(R.string.settings_connected), color = MonitorColors.Ok, modifier = Modifier.padding(top = 8.dp).testTag("connected"))
             Notice.SIGNED_OUT -> Text(stringResource(R.string.settings_signed_out), modifier = Modifier.padding(top = 8.dp))
-            null -> Unit
+            Notice.PROFILE_SAVED, Notice.PROFILE_DELETED, null -> Unit      // these two are shown by the remote servers section
         }
         ErrorLine(ui.error)
 
