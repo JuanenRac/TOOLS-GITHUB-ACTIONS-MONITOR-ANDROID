@@ -68,6 +68,15 @@ class ContractTest {
         }
     }
 
+    @Test fun theLessonsOfTheMonitorAreRead() {
+        val body = Recorded.of("lessons").body!!
+        val list = ask("lessons") { it.lessons() }
+        assertTrue(list.enabled)
+        assertTrue(list.library.isNotEmpty())
+        assertEquals(minOf(body.getJSONArray("library").length(), config.lessons.maxShown), list.library.size)
+        for (lesson in list.library) assertTrue(lesson.category, lesson.category.isNotEmpty() && lesson.what.isNotEmpty() && lesson.todo.isNotEmpty())
+    }
+
     @Test fun theRankingOfRepositoriesIsRead() {
         val body = Recorded.of("team_health").body!!
         val team = ask("team_health") { it.teamHealth() }

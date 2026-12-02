@@ -46,7 +46,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures, the light checks of the app (eight languages, resources, secrets) and their tests run in CI. |
-| Rules and monitor client | 🟡 | 64 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
+| Rules and monitor client | 🟡 | 71 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
 | Screens and Keystore | 🟠 | Pictured in an emulator against a demo monitor; never run on a phone. |
 | Push notifications | 🔴 | The monitor has no push service, so the app offers no switch and asks no permission. |
 | Monitor routes | 🟡 | Checked against the demo monitor of the commit pinned in `.github/workflows/ci.yml`; not against a monitor in daily use. |
@@ -72,7 +72,7 @@ How the parts of this repository fit together: who uses it, what it holds and wh
 
 ## ✨ Features
 
-* Five screens: summary, alerts (filter by level), repositories (ranked by risk, search by name), proposals (pending or all, with details) and settings.
+* Five screens: summary, alerts (filter by level), repositories (ranked by risk, search by name), proposals (pending or all, with details) and settings; a sixth, lessons (read only), appears only when you turn it on in the settings (off by default).
 * Sign in and out when the monitor works in team mode; each refusal of the monitor has its own message.
 * Links `ghamon://proposal/<id>?hash=<hex>` open one proposal and warn when its content changed since the link was made.
 * Eight languages that follow the language of the phone: English, Spanish, German, French, Italian, Japanese, Chinese and European Portuguese.
@@ -117,7 +117,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-64 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
+71 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
 
 ## 🏗️ Build & Release
 

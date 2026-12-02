@@ -75,6 +75,17 @@
     <string name="btn_sign_in">登录</string>
     <string name="btn_sign_out">退出登录</string>
     <string name="settings_saved">已保存。</string>
+    <string name="tab_lessons">经验教训</string>
+    <string name="lessons_subtitle">CI 失败带来的经验。仅供阅读。</string>
+    <string name="lessons_apply_now">现在就用</string>
+    <string name="lessons_library">全部经验教训</string>
+    <string name="lessons_off">监视器上的经验教训簿已关闭。</string>
+    <string name="lessons_do">该怎么做：%1$s</string>
+    <string name="lessons_guard">防护：%1$s</string>
+    <string name="lessons_why">原因：%1$s</string>
+    <string name="lessons_seen">7 天内失败 %1$d 次</string>
+    <string name="settings_lessons">经验教训标签页</string>
+    <string name="settings_lessons_hint">显示一个只读标签页，列出监视器的经验教训。默认关闭。</string>
     <string name="settings_token_forgotten">已从本手机移除令牌。</string>
     <string name="settings_help_title">监视器需要的设置</string>
     <string name="settings_help">在监视器上：开启 listen.network；如果此地址是名称，请加入 listen.allowed_hosts；使用网络模式的访问令牌（写入 MONITOR_ACCESS_TOKEN，避免每次启动都变化）。如果启用了用户（团队模式），还需开启 auth.allow_bearer。</string>

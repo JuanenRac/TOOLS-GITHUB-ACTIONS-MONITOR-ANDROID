@@ -75,6 +75,17 @@
     <string name="btn_sign_in">Se connecter</string>
     <string name="btn_sign_out">Se déconnecter</string>
     <string name="settings_saved">Enregistré.</string>
+    <string name="tab_lessons">Leçons</string>
+    <string name="lessons_subtitle">Ce que les échecs du CI ont appris. Lecture seule.</string>
+    <string name="lessons_apply_now">À appliquer maintenant</string>
+    <string name="lessons_library">Toutes les leçons</string>
+    <string name="lessons_off">Le livre des leçons est désactivé sur le moniteur.</string>
+    <string name="lessons_do">Que faire : %1$s</string>
+    <string name="lessons_guard">Garde : %1$s</string>
+    <string name="lessons_why">Pourquoi : %1$s</string>
+    <string name="lessons_seen">%1$d échecs en 7 jours</string>
+    <string name="settings_lessons">Onglet des leçons</string>
+    <string name="settings_lessons_hint">Affiche un onglet en lecture seule avec les leçons du moniteur. Désactivé par défaut.</string>
     <string name="settings_token_forgotten">Le jeton a été supprimé de ce téléphone.</string>
     <string name="settings_help_title">Ce qu’il faut sur le moniteur</string>
     <string name="settings_help">Sur le moniteur : activez listen.network, ajoutez cette adresse à listen.allowed_hosts si c’est un nom et utilisez le jeton d’accès du mode réseau (placez-le dans MONITOR_ACCESS_TOKEN pour qu’il ne change pas à chaque démarrage). Avec des utilisateurs (mode équipe), activez aussi auth.allow_bearer.</string>

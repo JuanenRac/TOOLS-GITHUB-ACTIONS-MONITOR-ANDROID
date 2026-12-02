@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -62,6 +63,7 @@ private val TABS = listOf(
     Tab(MainActivity.TAB_ALERTS, "tab-alerts", Icons.Filled.Notifications, R.string.tab_alerts),
     Tab(MainActivity.TAB_REPOS, "tab-repos", Icons.Filled.Folder, R.string.tab_repos),
     Tab(MainActivity.TAB_PROPOSALS, "tab-proposals", Icons.Filled.Lightbulb, R.string.tab_proposals),
+    Tab(MainActivity.TAB_LESSONS, "tab-lessons", Icons.Filled.Info, R.string.tab_lessons),
     Tab(MainActivity.TAB_SETTINGS, "tab-settings", Icons.Filled.Settings, R.string.tab_settings),
 )
 
@@ -76,13 +78,14 @@ fun MonitorApp(model: MonitorViewModel) {
             MainActivity.TAB_ALERTS -> { if (ui.alerts == null) model.loadAlerts() }
             MainActivity.TAB_REPOS -> { if (ui.repos == null) model.loadRepos() }
             MainActivity.TAB_PROPOSALS -> { if (ui.proposals == null) model.loadProposals() }
+            MainActivity.TAB_LESSONS -> { if (ui.lessons == null) model.loadLessons() }
             else -> { if (ui.auth == null) model.checkConnection() }
         }
     }
     Scaffold(
         bottomBar = {
             NavigationBar {
-                TABS.forEach { tab ->
+                TABS.filter { it.index != MainActivity.TAB_LESSONS || ui.settings.showLessons }.forEach { tab ->
                     NavigationBarItem(
                         selected = ui.tab == tab.index,
                         onClick = { model.selectTab(tab.index) },
@@ -111,6 +114,7 @@ fun MonitorApp(model: MonitorViewModel) {
                         MainActivity.TAB_SUMMARY -> SummaryScreen(ui, model)
                         MainActivity.TAB_ALERTS -> AlertsScreen(ui, model)
                         MainActivity.TAB_REPOS -> ReposScreen(ui, model)
+                        MainActivity.TAB_LESSONS -> LessonsScreen(ui, model)
                         else -> ProposalsScreen(ui, model)
                     }
                     if (ui.loading) CircularProgressIndicator(Modifier.align(Alignment.TopEnd).padding(16.dp).testTag("loading"))
