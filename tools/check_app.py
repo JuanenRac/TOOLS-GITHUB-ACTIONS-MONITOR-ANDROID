@@ -8,7 +8,7 @@
 
   strings      the eight language folders (en, es, de, fr, it, ja, zh, pt) hold exactly the same keys, with the same %n$s placeholders, and every string is well-formed XML
   resources    every R.string.<name> the Kotlin code uses exists, and every string is used somewhere
-  config       app/src/main/assets/app_config.json has every endpoint the code calls, under /api/, and the push and lessons defaults are the conservative ones (off; push critical only)
+  config       app/src/main/assets/app_config.json has every endpoint the code calls, under /api/, and the push, lessons, remote access and relay defaults are the conservative ones (off; push critical only)
   secrets      no Firebase config, keystore or key file is in the tree, and no file under app/ carries a token-looking value
   manifest     the version in the manifest, in VERSION and in app/build.gradle.kts is the same
 
@@ -98,6 +98,11 @@ def check_config(problems: list[str]) -> None:
         problems.append("config: push.only_level must be critical")
     if config.get("lessons", {}).get("enabled_by_default") is not False:
         problems.append("config: lessons.enabled_by_default must be false")
+    remote = config.get("remote", {})
+    if remote.get("enabled_by_default") is not False:
+        problems.append("config: remote.enabled_by_default must be false")
+    if remote.get("relay_enabled_by_default") is not False:
+        problems.append("config: remote.relay_enabled_by_default must be false")
 
 
 def check_secrets(problems: list[str]) -> None:

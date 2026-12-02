@@ -7,6 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import es.electrohobby3d.ghamonitor.core.ErrorKey
+import es.electrohobby3d.ghamonitor.core.NotifyChannel
+import es.electrohobby3d.ghamonitor.core.ProfileKind
+import es.electrohobby3d.ghamonitor.core.ProfileProblem
 import es.electrohobby3d.ghamonitor.core.UrlProblem
 import es.electrohobby3d.ghamonitor.core.severityOf
 
@@ -26,6 +29,9 @@ fun ErrorKey.res(): Int = when (this) {
     ErrorKey.BAD_REQUEST -> R.string.err_bad_request
     ErrorKey.SERVER_ERROR -> R.string.err_server_error
     ErrorKey.NETWORK -> R.string.err_network
+    ErrorKey.TIMEOUT -> R.string.err_timeout
+    ErrorKey.TLS_UNTRUSTED -> R.string.err_tls_untrusted
+    ErrorKey.TLS_PIN -> R.string.err_tls_pin
     ErrorKey.BAD_RESPONSE -> R.string.err_bad_response
     ErrorKey.NOT_CONFIGURED -> R.string.err_not_configured
     ErrorKey.UNKNOWN -> R.string.err_unknown
@@ -41,6 +47,8 @@ fun UrlProblem.res(): Int = when (this) {
     UrlProblem.EXTRA -> R.string.url_extra
     UrlProblem.CLEAR_TEXT_OUTSIDE_HOME -> R.string.url_clear_text
     UrlProblem.PORT -> R.string.url_port
+    UrlProblem.REMOTE_NEEDS_HTTPS -> R.string.url_remote_https
+    UrlProblem.CLEAR_TEXT_OUTSIDE_VPN -> R.string.url_vpn_clear
 }
 
 /** The text of a level or state word the monitor sent; a word the app does not know is shown as it is. */
@@ -94,4 +102,30 @@ fun severityColor(word: String): Color = when (severityOf(word)) {
     2 -> MonitorColors.Error
     3 -> MonitorColors.Critical
     else -> MonitorColors.Muted
+}
+
+@StringRes
+fun ProfileProblem.res(): Int = when (this) {
+    ProfileProblem.NAME_EMPTY -> R.string.profile_name_empty
+    ProfileProblem.TOKEN_EMPTY -> R.string.profile_token_empty
+    ProfileProblem.PIN_INVALID -> R.string.profile_pin_invalid
+    ProfileProblem.HEADER_INVALID -> R.string.profile_header_invalid
+    ProfileProblem.LIMIT_REACHED -> R.string.profile_limit
+}
+
+@StringRes
+fun ProfileKind.res(): Int = when (this) {
+    ProfileKind.VPN -> R.string.profile_kind_vpn
+    ProfileKind.TUNNEL -> R.string.profile_kind_tunnel
+    ProfileKind.PORT -> R.string.profile_kind_port
+}
+
+@StringRes
+fun NotifyChannel.res(): Int = when (this) {
+    NotifyChannel.NONE -> R.string.channel_none
+    NotifyChannel.TELEGRAM -> R.string.channel_telegram
+    NotifyChannel.DISCORD -> R.string.channel_discord
+    NotifyChannel.SLACK -> R.string.channel_slack
+    NotifyChannel.MATRIX -> R.string.channel_matrix
+    NotifyChannel.OTHER -> R.string.channel_other
 }

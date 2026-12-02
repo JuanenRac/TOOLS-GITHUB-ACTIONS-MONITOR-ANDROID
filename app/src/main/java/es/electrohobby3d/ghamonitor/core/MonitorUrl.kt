@@ -16,10 +16,30 @@ sealed class UrlCheck {
     data class Bad(val reason: UrlProblem) : UrlCheck()
 }
 
-enum class UrlProblem { EMPTY, UNREADABLE, SCHEME, HOST, CREDENTIALS, EXTRA, CLEAR_TEXT_OUTSIDE_HOME, PORT }
+enum class UrlProblem { EMPTY, UNREADABLE, SCHEME, HOST, CREDENTIALS, EXTRA, CLEAR_TEXT_OUTSIDE_HOME, PORT, REMOTE_NEEDS_HTTPS, CLEAR_TEXT_OUTSIDE_VPN }
 
 object MonitorUrl {
-    fun check(input: String): UrlCheck {
+    fun check(input: String): UrlCheck = parse(input, { isHomeHost(it) }, UrlProblem.CLEAR_TEXT_OUTSIDE_HOME)
+
+    /**
+     * The address of a remote server. A tunnel and an open port are on the internet, so they need https always. A private network (VPN) already encrypts the traffic, so plain http is
+     * accepted only for private addresses, the 100.64.0.0/10 range of Tailscale and the .ts.net names of its MagicDNS.
+     */
+    fun checkRemote(kind: ProfileKind, input: String): UrlCheck = when (kind) {
+        ProfileKind.VPN -> parse(input, { isPrivateNetworkHost(it) }, UrlProblem.CLEAR_TEXT_OUTSIDE_VPN)
+        ProfileKind.TUNNEL, ProfileKind.PORT -> parse(input, { false }, UrlProblem.REMOTE_NEEDS_HTTPS)
+    }
+
+    /** What [isHomeHost] accepts plus the 100.64.0.0/10 range and the .ts.net names. */
+    fun isPrivateNetworkHost(host: String): Boolean {
+        if (isHomeHost(host) || host.endsWith(".ts.net")) return true
+        val parts = host.split(".")
+        if (parts.size != 4) return false
+        val n = parts.map { it.toIntOrNull() ?: return false }
+        return n.all { it in 0..255 } && n[0] == 100 && n[1] in 64..127
+    }
+
+    private fun parse(input: String, httpAllowed: (String) -> Boolean, httpProblem: UrlProblem): UrlCheck {
         val typed = input.trim()
         if (typed.isEmpty()) return UrlCheck.Bad(UrlProblem.EMPTY)
         val text = if ("://" in typed) typed else "https://$typed"
@@ -35,7 +55,7 @@ object MonitorUrl {
         if (uri.userInfo != null) return UrlCheck.Bad(UrlProblem.CREDENTIALS)
         if (uri.rawQuery != null || uri.rawFragment != null) return UrlCheck.Bad(UrlProblem.EXTRA)
         if (uri.port != -1 && uri.port !in 1..65535) return UrlCheck.Bad(UrlProblem.PORT)
-        if (scheme == "http" && !isHomeHost(host)) return UrlCheck.Bad(UrlProblem.CLEAR_TEXT_OUTSIDE_HOME)
+        if (scheme == "http" && !httpAllowed(host)) return UrlCheck.Bad(httpProblem)
         val path = (uri.rawPath ?: "").trimEnd('/')
         val port = if (uri.port == -1) "" else ":${uri.port}"
         return UrlCheck.Good("$scheme://$host$port$path", scheme == "https")

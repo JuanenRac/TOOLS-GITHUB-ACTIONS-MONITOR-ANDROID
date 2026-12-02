@@ -26,6 +26,17 @@
     "enabled_by_default": false,
     "max_shown": 40
   },
+  "remote": {
+    "enabled_by_default": false,
+    "max_profiles": 8,
+    "connect_timeout_ms": 10000,
+    "read_timeout_ms": 20000,
+    "home_probe_connect_ms": 1500,
+    "attempts": 3,
+    "backoff_ms": 800,
+    "skip_after_failure_ms": 60000,
+    "relay_enabled_by_default": false
+  },
   "deep_link": {
     "scheme": "ghamon",
     "host": "proposal"

@@ -6,7 +6,7 @@ package es.electrohobby3d.ghamonitor.core
 data class Summary(val health: Health?, val alerts: AlertList?, val team: TeamHealth?, val accounts: List<Account>, val error: ErrorKey?, val takenAtSeconds: Long)
 
 /** With one of these there is no point in asking the rest: it would only add wrong tries, and the monitor locks a phone out after a few. */
-private val STOPPERS = setOf(ErrorKey.NETWORK, ErrorKey.UNAUTHORIZED, ErrorKey.HOST_NOT_ALLOWED, ErrorKey.LOCKED)
+private val STOPPERS = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT, ErrorKey.TLS_UNTRUSTED, ErrorKey.TLS_PIN, ErrorKey.UNAUTHORIZED, ErrorKey.HOST_NOT_ALLOWED, ErrorKey.LOCKED)
 
 fun loadSummary(api: MonitorApi, nowSeconds: Long = System.currentTimeMillis() / 1000): Summary {
     var first: ErrorKey? = null

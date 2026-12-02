@@ -67,7 +67,7 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
             Notice.TOKEN_FORGOTTEN -> Text(stringResource(R.string.settings_token_forgotten), modifier = Modifier.padding(top = 8.dp))
             Notice.CONNECTED -> Text(stringResource(R.string.settings_connected), color = MonitorColors.Ok, modifier = Modifier.padding(top = 8.dp).testTag("connected"))
             Notice.SIGNED_OUT -> Text(stringResource(R.string.settings_signed_out), modifier = Modifier.padding(top = 8.dp))
-            null -> Unit
+            Notice.PROFILE_SAVED, Notice.PROFILE_DELETED, Notice.CHANNEL_SAVED, null -> Unit      // these two are shown by the remote servers section
         }
         ErrorLine(ui.error)
 
@@ -99,6 +99,8 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
                 Button(onClick = { model.signIn(user, password); password = "" }, modifier = Modifier.padding(top = 8.dp).testTag("settings-signin")) { Text(stringResource(R.string.btn_sign_in)) }
             }
         }
+
+        RemoteSection(ui, model)
 
         Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

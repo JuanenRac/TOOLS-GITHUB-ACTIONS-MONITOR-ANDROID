@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.3] - Remote access, strict secure connections and alerts without a connection
+
+This release is preliminary: the app has not been tested on a real phone. It was checked against demo monitors in GitHub Actions.
+
+- **Remote access, off by default:** next to the home address the settings can keep up to eight remote servers of three kinds, a private network (VPN such as Tailscale or WireGuard), a tunnel and an open port with TLS. A master switch keeps all of them unused until it is turned on; each server has its own name, address and sealed token. The app tries home first and then the remote servers (private network, tunnel, open port), or only the one chosen in a selector. The number of servers, the timeouts, the pause before the home address is given up and the retries are in `app_config.json`.
+- **Strict secure connections:** a tunnel and an open port need `https://`; a private network accepts plain `http://` only for private addresses, the 100.64.0.0/10 range and `.ts.net` names. The certificate is always checked by the system first; an optional pin (`sha256/` plus the hash of a key of the chain, or 64 hexadecimal digits) makes the app refuse any other certificate. A certificate that fails, a wrong token or a lock-out is never worked around by trying another route, and the failure carries no address and no token.
+- **Extra headers for a tunnel:** a server can send up to two extra headers, for the service token that some tunnels ask for (an id and a secret); its value is sealed like the token, and names that would change the session or the framing of the request are refused.
+- **Bounded retries and clearer failures:** a read that loses the network or meets a busy gateway is tried again a few times with a growing pause; a sign-in is sent once. A timeout, an untrusted certificate and a pin mismatch each have their own text in the eight languages, and the settings show which route answered.
+- **Notifications only, designed and off:** the settings show the switch of a notification relay for use without a direct connection; it cannot be turned on because the monitor has no push service yet.
+- **Alerts without a connection, with what the monitor has today:** the settings remember the chat the monitor sends its alerts to by itself (Telegram, Discord, Slack, Matrix or another app) and open it with one tap from a link that is kept sealed; only `https://` and `tg://` links without a password are accepted, and the app sends nothing to the chat. The notification relay of its own stays a design, off and inactive, until the monitor has a push service.
+- **A refusal of an exposed monitor says why:** the text of the refusal for an address now names both causes, a name missing from `listen.allowed_hosts` and an address outside `listen.allowed_networks`; a lock-out, a wrong token, a timeout, an untrusted certificate and a pin mismatch each have their own text.
+- **More tests:** 38 JVM tests for the pin, the pinning trust manager, the retries, the routes, the saved servers, the alert channel link and the new failures.
+
 ## [0.1.2] - Safer typing and sessions, a lessons tab and code scanning
 
 This release is preliminary: the app has not been tested on a real phone. It was checked against demo monitors in GitHub Actions and pictured in an emulator.

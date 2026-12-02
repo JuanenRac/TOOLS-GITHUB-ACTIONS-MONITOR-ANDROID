@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| Version | `0.1.2` |
+| Version | `0.1.3` |
 | Reifegrad | Gerüst |
 | Tests | 75 |
 | Technologie-Stack | Kotlin, Jetpack Compose (Android 8.0+) |
@@ -46,7 +46,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Bildprüfung, die leichten Prüfungen der App (acht Sprachen, Ressourcen, Geheimnisse) und ihre Tests laufen im CI. |
-| Regeln und Monitor-Client | 🟡 | 71 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
+| Regeln und Monitor-Client | 🟡 | 109 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
 | Ansichten und Keystore | 🟠 | In einem Emulator gegen einen Demo-Monitor fotografiert; nie auf einem Telefon ausgeführt. |
 | Push-Benachrichtigungen | 🔴 | Der Monitor hat keinen Push-Dienst: Die App bietet keinen Schalter und fragt keine Berechtigung ab. |
 | Routen des Monitors | 🟡 | Gegen den Demo-Monitor des in `.github/workflows/ci.yml` festgelegten Commits geprüft; nicht gegen einen Monitor im Alltag. |
@@ -56,6 +56,8 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 * **Der Monitor in der Tasche:** Übersicht, Warnungen, Repositories und Vorschläge eines GitHub Actions Monitor im Netzwerkmodus.
 * **Anmeldung so, wie der Monitor sie verlangt:** das Zugriffstoken des Netzwerkmodus und, wenn der Monitor Benutzer hat, die Sitzung einer Person.
 * **Nur lesend:** Vorschläge zeigen den genauen Befehl und seinen Hash; zugestimmt wird auf dem Rechner des Monitors.
+* **Fernzugriff, standardmäßig aus:** neben der Heimadresse lassen sich bis zu acht entfernte Server speichern (privates Netzwerk oder VPN, Tunnel oder offener Port mit TLS), jeweils mit eigenem verschlüsseltem Token, optionalem Zertifikat-Fingerabdruck und begrenzter Wiederholung der Lesezugriffe; die App versucht zuerst zu Hause und dann die entfernten Server, oder nur den gewählten. Am sichersten ist das private Netzwerk; der offene Port ist der letzte Ausweg.
+* **Benachrichtigungen ohne Verbindung:** der Monitor kann seine Meldungen selbst an Telegram, Discord, Slack, Matrix oder eine andere App senden; die Einstellungen merken sich diesen Chat und öffnen ihn mit einem Tipp. Die App hat noch keinen eigenen Push-Dienst.
 * **Nichts Geheimes im Repository:** Die Token werden mit einem Schlüssel des Android Keystore versiegelt; hier gibt es keine Firebase-Datei, keinen Schlüssel und keinen Keystore.
 
 ## 🧩 Rolle in EH3D
@@ -86,6 +88,7 @@ Die Bilder zeigen die App in einem Emulator gegen einen Demo-Monitor mit erfunde
 * Zugriffstoken und Sitzung werden mit AES-GCM unter einem Schlüssel aus dem Android Keystore versiegelt, nie in ein Protokoll oder einen Fehlertext geschrieben und nur an die eingegebene Adresse gesendet; beim Ändern der Adresse werden sie verworfen, Weiterleitungen werden nie befolgt.
 * Das Passwort wird einmal zum Anmelden gesendet und nicht gespeichert.
 * Unverschlüsseltes `http://` wird nur für localhost, `.local`-Namen und private IPv4-Adressen akzeptiert; jeder andere Host braucht `https://`, geprüft nur gegen die Zertifizierungsstellen des Systems.
+* Ein entfernter Server braucht `https://` (ein privates Netzwerk akzeptiert unverschlüsseltes `http://` nur für private Adressen, den Bereich `100.64.0.0/10` und `.ts.net`-Namen); das Zertifikat prüft zuerst das System und, wenn Sie einen Fingerabdruck festlegen, zusätzlich dieser; ein fehlerhaftes Zertifikat wird nie durch eine andere Route umgangen, und die App liest von einem entfernten Server nur.
 * Ein Link öffnet nur einen Vorschlag; vom Telefon aus wird nichts genehmigt oder ausgeführt.
 * Die App-Daten sind von Sicherungen ausgenommen, und `python -I tools/check_app.py` schlägt fehl, wenn eine Firebase-Datei, ein Keystore oder ein Schlüssel im Baum liegt.
 
@@ -117,7 +120,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-71 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 11 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
+109 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 11 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
 
 ## 🏗️ Build und Veröffentlichung
 
