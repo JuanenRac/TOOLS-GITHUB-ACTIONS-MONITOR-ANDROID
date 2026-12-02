@@ -100,6 +100,8 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
             }
         }
 
+        RemoteSection(ui, model)
+
         Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

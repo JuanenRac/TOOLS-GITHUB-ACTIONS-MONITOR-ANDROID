@@ -8,11 +8,14 @@ import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import es.electrohobby3d.ghamonitor.core.AlertList
+import es.electrohobby3d.ghamonitor.core.ApiConfig
 import es.electrohobby3d.ghamonitor.core.ApiException
 import es.electrohobby3d.ghamonitor.core.AppConfig
 import es.electrohobby3d.ghamonitor.core.AuthState
 import es.electrohobby3d.ghamonitor.core.ConfigException
+import es.electrohobby3d.ghamonitor.core.ConnectionPlan
 import es.electrohobby3d.ghamonitor.core.DeepLink
+import es.electrohobby3d.ghamonitor.core.Endpoint
 import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.HttpUrlTransport
 import es.electrohobby3d.ghamonitor.core.LessonList
@@ -21,10 +24,18 @@ import es.electrohobby3d.ghamonitor.core.MonitorSettings
 import es.electrohobby3d.ghamonitor.core.MonitorUrl
 import es.electrohobby3d.ghamonitor.core.Proposal
 import es.electrohobby3d.ghamonitor.core.ProposalLink
+import es.electrohobby3d.ghamonitor.core.ProfileKind
+import es.electrohobby3d.ghamonitor.core.ProfileProblem
+import es.electrohobby3d.ghamonitor.core.ProfileRepository
 import es.electrohobby3d.ghamonitor.core.ProposalList
+import es.electrohobby3d.ghamonitor.core.RemoteProfile
+import es.electrohobby3d.ghamonitor.core.RetryingTransport
+import es.electrohobby3d.ghamonitor.core.RoutedMonitor
+import es.electrohobby3d.ghamonitor.core.Route
 import es.electrohobby3d.ghamonitor.core.SettingsRepository
 import es.electrohobby3d.ghamonitor.core.Summary
 import es.electrohobby3d.ghamonitor.core.TeamHealth
+import es.electrohobby3d.ghamonitor.core.Transport
 import es.electrohobby3d.ghamonitor.core.UrlCheck
 import es.electrohobby3d.ghamonitor.core.UrlProblem
 import es.electrohobby3d.ghamonitor.core.loadSummary
@@ -38,7 +49,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Notice { SETTINGS_SAVED, TOKEN_FORGOTTEN, CONNECTED, SIGNED_OUT }
+enum class Notice { SETTINGS_SAVED, TOKEN_FORGOTTEN, CONNECTED, SIGNED_OUT, PROFILE_SAVED, PROFILE_DELETED }
 
 /** The proposal open on the screen: [linkMismatch] is true when it was opened by a link whose hash is not the content the monitor holds now. */
 data class ProposalDetail(val proposal: Proposal, val linkMismatch: Boolean)
@@ -51,6 +62,11 @@ data class UiState(
     val error: ErrorKey? = null,
     val notice: Notice? = null,
     val urlProblem: UrlProblem? = null,
+    val profiles: List<RemoteProfile> = emptyList(),
+    val profilesWithToken: Set<String> = emptySet(),
+    val profileUrlProblem: UrlProblem? = null,
+    val profileProblem: ProfileProblem? = null,
+    val activeRoute: String = "",
     val auth: AuthState? = null,
     val summary: Summary? = null,
     val alerts: AlertList? = null,
@@ -77,12 +93,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     }
     private val settingsRepo = SettingsRepository(
         PreferencesStore(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)), KeystoreBox(), showLessonsByDefault = config?.lessons?.enabledByDefault ?: false,
+        remoteByDefault = config?.remote?.enabledByDefault ?: false, relayByDefault = config?.remote?.relayEnabledByDefault ?: false,
     )
+    private val profileRepo = ProfileRepository(PreferencesStore(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)), KeystoreBox(), maxProfiles = config?.remote?.maxProfiles ?: 8)
 
     private val _ui = MutableStateFlow(UiState(configProblem = config == null))
     val ui: StateFlow<UiState> = _ui.asStateFlow()
 
-    private var api: MonitorApi? = null
+    private var api: RoutedMonitor? = null
 
     init {
         reloadSettings()
@@ -94,8 +112,24 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     private fun reloadSettings() {
         val cfg = config ?: return
         val settings = settingsRepo.load()
-        api = if (settings.configured) MonitorApi(settings.baseUrl, settings.token, settings.session, HttpUrlTransport(cfg.api), cfg) else null
-        _ui.update { it.copy(settings = settings, loading = false, auth = null, summary = null, alerts = null, repos = null, proposals = null, lessons = null, detail = null) }
+        val profiles = profileRepo.list()
+        val home = if (settings.configured) Endpoint(ConnectionPlan.HOME, "", settings.baseUrl, settings.token) else null
+        val remotes = if (settings.remoteEnabled) profiles.mapNotNull { profileRepo.endpoint(it) } else emptyList()
+        val plan = ConnectionPlan.build(home, settings.remoteEnabled, remotes, settings.route)
+        api = if (plan.isEmpty()) null else RoutedMonitor(plan.map { routeFor(cfg, it, settings.session, plan.size > 1) }, cfg.remote.skipAfterFailureMs.toLong())
+        _ui.update { it.copy(settings = settings, profiles = profiles, profilesWithToken = profiles.filter { p -> profileRepo.hasToken(p.id) }.map { p -> p.id }.toSet(), activeRoute = "", loading = false, auth = null, summary = null, alerts = null, repos = null, proposals = null, lessons = null, detail = null) }
+    }
+
+    /** One route: a remote one gets its own timeouts, its pin and a bounded retry of the reads; the home one is only probed briefly when there is another way to try. */
+    private fun routeFor(cfg: AppConfig, endpoint: Endpoint, session: String, hasAlternative: Boolean): Route {
+        val timeouts = when {
+            endpoint.remote -> ApiConfig(cfg.remote.connectTimeoutMs, cfg.remote.readTimeoutMs, cfg.api.maxResponseBytes)
+            hasAlternative -> cfg.api.copy(connectTimeoutMs = cfg.remote.homeProbeConnectMs)
+            else -> cfg.api
+        }
+        val base: Transport = HttpUrlTransport(timeouts, endpoint.pins)
+        val transport: Transport = if (endpoint.remote) RetryingTransport(base, cfg.remote.attempts, cfg.remote.backoffMs.toLong()) else base
+        return Route(endpoint.id, endpoint.name, MonitorApi(endpoint.baseUrl, endpoint.token, session, transport, cfg, endpoint.extraHeaders))
     }
 
     /** Keeps the address and the token, then asks the monitor who we are: that says whether the token is right and whether it also asks a person to sign in. */
@@ -145,12 +179,50 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         if (client != null) {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    client.logout()
+                    client.ask { it.logout() }
                 } catch (e: ApiException) {
                     // the session is gone from this phone either way; the monitor ends it by itself when it runs out
                 }
             }
         }
+    }
+
+    // ---- remote access: the master switch, the choice of route and the remote servers -------------------------------------------------------------------
+
+    fun setRemoteEnabled(on: Boolean) {
+        settingsRepo.setRemoteEnabled(on)
+        reloadSettings()
+    }
+
+    /** "auto", "home" or the id of a remote server. */
+    fun setRoute(choice: String) {
+        settingsRepo.setRoute(choice)
+        reloadSettings()
+    }
+
+    /** Only records the choice: the monitor has no push service yet, so nothing is sent or received. */
+    fun setRelay(on: Boolean) {
+        settingsRepo.setRelay(on)
+        reloadSettings()
+    }
+
+    /** Checks the address for its kind, then keeps the server. [id] blank makes a new one. */
+    fun saveProfile(id: String, name: String, kind: ProfileKind, url: String, token: String, pin: String, headerName: String, headerValue: String) {
+        when (val checked = MonitorUrl.checkRemote(kind, url)) {
+            is UrlCheck.Bad -> _ui.update { it.copy(profileUrlProblem = checked.reason, profileProblem = null, notice = null) }
+            is UrlCheck.Good -> {
+                val problem = profileRepo.save(id, name, kind, checked.base, token, pin, headerName, headerValue)
+                reloadSettings()
+                _ui.update { it.copy(profileUrlProblem = null, profileProblem = problem, notice = if (problem == null) Notice.PROFILE_SAVED else null, error = null) }
+            }
+        }
+    }
+
+    fun deleteProfile(id: String) {
+        profileRepo.delete(id)
+        if (_ui.value.settings.route == id) settingsRepo.setRoute(ConnectionPlan.AUTO)
+        reloadSettings()
+        _ui.update { it.copy(notice = Notice.PROFILE_DELETED, error = null) }
     }
 
     fun forgetToken() {
@@ -172,7 +244,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val result: Result<T> = withContext(Dispatchers.IO) {
                 try {
-                    Result.success(block(client))
+                    Result.success(client.ask(block))
                 } catch (e: ApiException) {
                     Result.failure(e)
                 } catch (e: Exception) {
@@ -182,7 +254,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             if (client !== api) return@launch      // the settings changed while the monitor was being asked
             val value = result.getOrNull()
             if (result.isSuccess && value != null) {
-                _ui.update { it.copy(loading = false) }
+                _ui.update { it.copy(loading = false, activeRoute = client.activeId) }
                 done(value)
             } else {
                 failed((result.exceptionOrNull() as? ApiException)?.key ?: ErrorKey.UNKNOWN)
@@ -200,7 +272,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update { it.copy(loading = false, error = key, notice = null) }
     }
 
-    fun refreshSummary() = call({ loadSummary(it) }) { data ->
+    /** With no answer at all from a route the summary is thrown as a failure, so the next route is tried; a summary that has some parts is shown as it is. */
+    fun refreshSummary() = call({ api -> loadSummary(api).also { if (it.health == null && it.error in RoutedMonitor.FALLBACK) throw ApiException(it.error!!) } }) { data ->
         if (data.error == ErrorKey.SIGN_IN) failed(ErrorKey.SIGN_IN) else _ui.update { it.copy(summary = data) }
     }
 

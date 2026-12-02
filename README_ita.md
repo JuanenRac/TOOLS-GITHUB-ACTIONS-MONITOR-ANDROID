@@ -46,7 +46,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini, i controlli leggeri dell'app (otto lingue, risorse, segreti) e i loro test vengono eseguiti nella CI. |
-| Regole e client del monitor | 🟡 | Sono scritti 71 test unitari JVM, tra cui il client contro risposte registrate da un monitor dimostrativo; la CI li esegue con Gradle, controlla quanti ne sono stati eseguiti e lancia il client contro monitor dimostrativi in esecuzione. |
+| Regole e client del monitor | 🟡 | Sono scritti 103 test unitari JVM, tra cui il client contro risposte registrate da un monitor dimostrativo; la CI li esegue con Gradle, controlla quanti ne sono stati eseguiti e lancia il client contro monitor dimostrativi in esecuzione. |
 | Schermate e Keystore | 🟠 | Fotografate in un emulatore contro un monitor dimostrativo; mai eseguite su un telefono. |
 | Notifiche push | 🔴 | Il monitor non ha un servizio push: l’app non offre alcun interruttore e non chiede permessi. |
 | Percorsi del monitor | 🟡 | Verificati contro il monitor dimostrativo del commit fissato in `.github/workflows/ci.yml`; non contro un monitor in uso quotidiano. |
@@ -56,6 +56,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 * **Il monitor in tasca:** riepilogo, avvisi, repository e proposte di un GitHub Actions Monitor in modalità rete.
 * **Si identifica come chiede il monitor:** il token di accesso della modalità rete e, se il monitor ha utenti, la sessione di una persona.
 * **Sola lettura:** le proposte mostrano il comando esatto e il suo hash; l’approvazione avviene sul computer del monitor.
+* **Accesso remoto, disattivato per impostazione predefinita:** oltre all’indirizzo di casa si possono salvare fino a otto server remoti (rete privata o VPN, tunnel, o porta aperta con TLS), ciascuno con il proprio token cifrato, un’impronta di certificato facoltativa e un nuovo tentativo limitato delle letture; l’app prova prima casa e poi i remoti, o solo quello che scegli. La via più sicura è la rete privata; la porta aperta è l’ultima risorsa.
 * **Nulla di segreto nel repository:** i token sono sigillati con una chiave del Keystore di Android; qui non ci sono file Firebase, chiavi o keystore.
 
 ## 🧩 Ruolo in EH3D
@@ -86,6 +87,7 @@ Le immagini mostrano l’app in un emulatore, contro un monitor dimostrativo con
 * Il token di accesso e la sessione sono sigillati con AES-GCM con una chiave del Keystore di Android, non vengono mai scritti in un log o in un testo d’errore e sono inviati solo all’indirizzo digitato; cambiando indirizzo vengono eliminati, e i reindirizzamenti non vengono mai seguiti.
 * La password viene inviata una volta per accedere e non viene conservata.
 * `http://` in chiaro è accettato solo per localhost, nomi `.local` e indirizzi IPv4 privati; ogni altro host richiede `https://`, verificato solo con le autorità di sistema.
+* Un server remoto richiede `https://` (una rete privata accetta `http://` in chiaro solo per indirizzi privati, l’intervallo `100.64.0.0/10` e nomi `.ts.net`); il certificato è verificato prima dal sistema e, se fissi un’impronta, anche contro di essa; un certificato che fallisce non viene mai aggirato provando un’altra via, e l’app legge soltanto da un server remoto.
 * Un link apre soltanto una proposta; dal telefono non si approva né si esegue nulla.
 * I dati dell’app sono esclusi dai backup, e `python -I tools/check_app.py` fallisce se nell’albero c’è un file Firebase, un keystore o una chiave.
 
@@ -117,7 +119,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-71 test unitari girano sulla JVM (`./gradlew testDebugUnitTest`) senza telefono: il client contro risposte registrate da un monitor dimostrativo, i rifiuti, i link, le impostazioni e la regola push. Cinque parlano con monitor dimostrativi in esecuzione e vengono saltati se il job CI "contract" non li avvia. 11 test Python coprono il repository e i controlli leggeri dell’app. Nulla è stato eseguito su un telefono.
+103 test unitari girano sulla JVM (`./gradlew testDebugUnitTest`) senza telefono: il client contro risposte registrate da un monitor dimostrativo, i rifiuti, i link, le impostazioni e la regola push. Cinque parlano con monitor dimostrativi in esecuzione e vengono saltati se il job CI "contract" non li avvia. 11 test Python coprono il repository e i controlli leggeri dell’app. Nulla è stato eseguito su un telefono.
 
 ## 🏗️ Compilazione e rilascio
 

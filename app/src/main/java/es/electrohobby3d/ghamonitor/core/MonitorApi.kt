@@ -7,6 +7,7 @@
 package es.electrohobby3d.ghamonitor.core
 
 import java.io.IOException
+import java.net.SocketTimeoutException
 import java.net.URLEncoder
 import org.json.JSONException
 import org.json.JSONObject
@@ -35,6 +36,9 @@ enum class ErrorKey {
     BAD_REQUEST,
     SERVER_ERROR,
     NETWORK,
+    TIMEOUT,             // the monitor did not answer in time
+    TLS_UNTRUSTED,       // the certificate of the server is not trusted, has expired or is for another name
+    TLS_PIN,             // the certificate is trusted but is not the pinned one
     BAD_RESPONSE,
     NOT_CONFIGURED,
     UNKNOWN,
@@ -48,9 +52,11 @@ class MonitorApi(
     sessionToken: String,
     private val transport: Transport,
     private val config: AppConfig,
+    extraHeaders: Map<String, String> = emptyMap(),
 ) {
     private val headers: Map<String, String> = buildMap {
         put("Accept", "application/json")
+        putAll(extraHeaders)
         put("X-Monitor-Access", accessToken)
         if (sessionToken.isNotEmpty()) put("Authorization", "Bearer $sessionToken")
     }
@@ -98,6 +104,10 @@ class MonitorApi(
         if (json != null) sent["Content-Type"] = "application/json"
         val result = try {
             transport.send(method, baseUrl + pathAndQuery, sent, json?.toString())
+        } catch (e: TlsException) {
+            throw ApiException(if (e.pinMismatch) ErrorKey.TLS_PIN else ErrorKey.TLS_UNTRUSTED)
+        } catch (e: SocketTimeoutException) {
+            throw ApiException(ErrorKey.TIMEOUT)
         } catch (e: IOException) {
             throw ApiException(ErrorKey.NETWORK)     // the message of an IO error can name the address: it is not kept
         } catch (e: IllegalArgumentException) {

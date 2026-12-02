@@ -46,7 +46,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens, as verificações leves da aplicação (oito idiomas, recursos, segredos) e os respetivos testes correm no CI. |
-| Regras e cliente do monitor | 🟡 | Estão escritos 71 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
+| Regras e cliente do monitor | 🟡 | Estão escritos 103 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
 | Ecrãs e Keystore | 🟠 | Fotografados num emulador contra um monitor de demonstração; nunca executados num telemóvel. |
 | Notificações push | 🔴 | O monitor não tem serviço push: a aplicação não oferece interruptor nem pede permissão. |
 | Rotas do monitor | 🟡 | Verificadas contra o monitor de demonstração do commit fixado em `.github/workflows/ci.yml`; não contra um monitor em uso diário. |
@@ -56,6 +56,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **O monitor no bolso:** o resumo, os alertas, os repositórios e as propostas de um GitHub Actions Monitor em modo de rede.
 * **Identifica-se como o monitor pede:** o token de acesso do modo de rede e, se o monitor tiver utilizadores, a sessão de uma pessoa.
 * **Apenas leitura:** as propostas mostram o comando exato e o seu hash; a aprovação faz-se no computador do monitor.
+* **Acesso remoto, desativado por predefinição:** além do endereço de casa, podem guardar-se até oito servidores remotos (rede privada ou VPN, túnel, ou porta aberta com TLS), cada um com o seu token cifrado, uma impressão digital de certificado opcional e uma nova tentativa limitada das leituras; a app tenta primeiro casa e depois os remotos, ou só o que escolher. A via mais segura é a rede privada; a porta aberta é o último recurso.
 * **Nada secreto no repositório:** os tokens são selados com uma chave do Keystore do Android; aqui não há ficheiros Firebase, chaves nem keystores.
 
 ## 🧩 Papel no EH3D
@@ -86,6 +87,7 @@ As imagens mostram a aplicação num emulador, contra um monitor de demonstraç�
 * O token de acesso e a sessão são selados com AES-GCM sob uma chave que vive no Keystore do Android, nunca são escritos num registo nem num texto de erro e só são enviados para o endereço escrito; ao mudar o endereço são eliminados, e os redirecionamentos nunca são seguidos.
 * A palavra-passe é enviada uma vez para iniciar sessão e não é guardada.
 * `http://` sem cifra só é aceite para localhost, nomes `.local` e endereços IPv4 privados; qualquer outro anfitrião precisa de `https://`, verificado apenas com as autoridades do sistema.
+* Um servidor remoto precisa de `https://` (uma rede privada só aceita `http://` sem cifra para endereços privados, o intervalo `100.64.0.0/10` e nomes `.ts.net`); o certificado é verificado primeiro pelo sistema e, se fixar uma impressão digital, também contra ela; um certificado que falha nunca é contornado tentando outra via, e a app só lê de um servidor remoto.
 * Uma ligação apenas abre uma proposta; nada é aprovado nem executado a partir do telemóvel.
 * Os dados da aplicação ficam fora das cópias de segurança, e `python -I tools/check_app.py` falha se houver um ficheiro Firebase, um keystore ou uma chave na árvore.
 
@@ -117,7 +119,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-71 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
+103 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
 
 ## 🏗️ Compilação e publicação
 

@@ -23,12 +23,29 @@ data class LessonsConfig(val enabledByDefault: Boolean, val maxShown: Int)
 
 data class DeepLinkConfig(val scheme: String, val host: String)
 
+/**
+ * The remote connections (a private network, a tunnel or an open port). They are off until the person turns them on; [homeProbeConnectMs] is how long the home address
+ * gets before the next route is tried; [attempts] and [backoffMs] are how a read is repeated when the network drops; [skipAfterFailureMs] is how long a route that failed is left alone.
+ */
+data class RemoteConfig(
+    val enabledByDefault: Boolean,
+    val maxProfiles: Int,
+    val connectTimeoutMs: Int,
+    val readTimeoutMs: Int,
+    val homeProbeConnectMs: Int,
+    val attempts: Int,
+    val backoffMs: Int,
+    val skipAfterFailureMs: Int,
+    val relayEnabledByDefault: Boolean,
+)
+
 data class AppConfig(
     val api: ApiConfig,
     val endpoints: Map<String, String>,
     val push: PushConfig,
     val lessons: LessonsConfig,
     val deepLink: DeepLinkConfig,
+    val remote: RemoteConfig,
 ) {
     /** The path of an endpoint of the monitor. */
     fun path(name: String): String = endpoints[name] ?: throw ConfigException("no endpoint named $name")
@@ -47,6 +64,7 @@ data class AppConfig(
                 val push = root.getJSONObject("push")
                 val lessons = root.getJSONObject("lessons")
                 val link = root.getJSONObject("deep_link")
+                val remote = root.getJSONObject("remote")
                 val map = LinkedHashMap<String, String>()
                 for (name in REQUIRED_ENDPOINTS) {
                     val value = endpoints.getString(name)
@@ -70,6 +88,17 @@ data class AppConfig(
                     ),
                     lessons = LessonsConfig(lessons.getBoolean("enabled_by_default"), ranged(lessons.getInt("max_shown"), 1, 500, "max_shown")),
                     deepLink = DeepLinkConfig(link.getString("scheme"), link.getString("host")),
+                    remote = RemoteConfig(
+                        enabledByDefault = remote.getBoolean("enabled_by_default"),
+                        maxProfiles = ranged(remote.getInt("max_profiles"), 1, 20, "max_profiles"),
+                        connectTimeoutMs = ranged(remote.getInt("connect_timeout_ms"), 500, 120_000, "remote.connect_timeout_ms"),
+                        readTimeoutMs = ranged(remote.getInt("read_timeout_ms"), 500, 300_000, "remote.read_timeout_ms"),
+                        homeProbeConnectMs = ranged(remote.getInt("home_probe_connect_ms"), 200, 30_000, "home_probe_connect_ms"),
+                        attempts = ranged(remote.getInt("attempts"), 1, 5, "attempts"),
+                        backoffMs = ranged(remote.getInt("backoff_ms"), 0, 10_000, "backoff_ms"),
+                        skipAfterFailureMs = ranged(remote.getInt("skip_after_failure_ms"), 0, 600_000, "skip_after_failure_ms"),
+                        relayEnabledByDefault = remote.getBoolean("relay_enabled_by_default"),
+                    ),
                 )
             } catch (e: JSONException) {
                 throw ConfigException("app_config.json: " + (e.message ?: "unreadable"))

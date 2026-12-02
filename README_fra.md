@@ -46,7 +46,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images, les contrôles légers de l'application (huit langues, ressources, secrets) et leurs tests s'exécutent dans la CI. |
-| Règles et client du moniteur | 🟡 | 71 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
+| Règles et client du moniteur | 🟡 | 103 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
 | Écrans et Keystore | 🟠 | Photographiés dans un émulateur contre un moniteur de démonstration ; jamais exécutés sur un téléphone. |
 | Notifications push | 🔴 | Le moniteur n’a pas de service push : l’application ne propose ni interrupteur ni demande d’autorisation. |
 | Routes du moniteur | 🟡 | Vérifiées contre le moniteur de démonstration du commit fixé dans `.github/workflows/ci.yml` ; pas contre un moniteur en usage quotidien. |
@@ -56,6 +56,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 * **Le moniteur dans la poche :** le résumé, les alertes, les dépôts et les propositions d’un GitHub Actions Monitor en mode réseau.
 * **Il s’identifie comme le moniteur le demande :** le jeton d’accès du mode réseau et, si le moniteur a des utilisateurs, la session d’une personne.
 * **Lecture seule :** les propositions montrent la commande exacte et son hash ; l’approbation se fait sur l’ordinateur du moniteur.
+* **Accès à distance, désactivé par défaut :** en plus de l’adresse de la maison, jusqu’à huit serveurs distants peuvent être enregistrés (réseau privé ou VPN, tunnel, ou port ouvert avec TLS), chacun avec son jeton chiffré, une empreinte de certificat facultative et une nouvelle tentative bornée des lectures ; l’app essaie d’abord la maison puis les serveurs distants, ou seulement celui que vous choisissez. La voie la plus sûre est le réseau privé ; le port ouvert est le dernier recours.
 * **Rien de secret dans le dépôt :** les jetons sont scellés avec une clé du Keystore Android ; il n’y a ici aucun fichier Firebase, clé ni keystore.
 
 ## 🧩 Rôle dans EH3D
@@ -86,6 +87,7 @@ Les captures montrent l’application dans un émulateur, face à un moniteur de
 * Le jeton d’accès et la session sont scellés en AES-GCM avec une clé du Keystore Android, ne sont jamais écrits dans un journal ni un message d’erreur et ne sont envoyés qu’à l’adresse saisie ; changer d’adresse les efface, et aucune redirection n’est suivie.
 * Le mot de passe est envoyé une fois pour se connecter et n’est pas conservé.
 * `http://` en clair n’est accepté que pour localhost, les noms `.local` et les adresses IPv4 privées ; tout autre hôte exige `https://`, vérifié uniquement avec les autorités du système.
+* Un serveur distant exige `https://` (un réseau privé n’accepte `http://` en clair que pour les adresses privées, la plage `100.64.0.0/10` et les noms `.ts.net`) ; le certificat est vérifié d’abord par le système et, si vous fixez une empreinte, aussi contre elle ; un certificat qui échoue n’est jamais contourné par une autre voie, et l’app ne fait que lire depuis un serveur distant.
 * Un lien ouvre seulement une proposition ; rien n’est approuvé ni exécuté depuis le téléphone.
 * Les données de l’application sont exclues des sauvegardes, et `python -I tools/check_app.py` échoue si un fichier Firebase, un keystore ou une clé se trouve dans l’arborescence.
 
@@ -117,7 +119,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-71 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
+103 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
 
 ## 🏗️ Compilation et publication
 
