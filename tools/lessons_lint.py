@@ -458,7 +458,7 @@ INFORMAL = {   # the register of the catalogue texts: fr and pt in the formal fo
 PLACEHOLDER = re.compile(r"\{\{[^}]*\}\}|\{[^}]*\}|%\w")
 SPAWN_NAMES = {"Popen", "run", "call", "check_call", "check_output"}
 RE_FUNCS = {"compile", "sub", "subn", "search", "match", "fullmatch", "findall", "finditer", "split"}
-CONTROL = re.compile("[\x01-\x08\x0b\x0c\x0e-\x1f]")
+CONTROL = re.compile(r"[\x01-\x08\x0b\x0c\x0e-\x1f]")   # a raw string: the regex reads the escapes, no control character sits in the source
 
 
 def git_run(repo: Path, *args: str, timeout: int = 60) -> str | None:
