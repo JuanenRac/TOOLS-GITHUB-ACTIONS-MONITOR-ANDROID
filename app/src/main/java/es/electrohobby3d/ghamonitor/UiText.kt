@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import es.electrohobby3d.ghamonitor.core.ErrorKey
+import es.electrohobby3d.ghamonitor.core.NotifyChannel
 import es.electrohobby3d.ghamonitor.core.ProfileKind
 import es.electrohobby3d.ghamonitor.core.ProfileProblem
 import es.electrohobby3d.ghamonitor.core.UrlProblem
@@ -117,4 +118,14 @@ fun ProfileKind.res(): Int = when (this) {
     ProfileKind.VPN -> R.string.profile_kind_vpn
     ProfileKind.TUNNEL -> R.string.profile_kind_tunnel
     ProfileKind.PORT -> R.string.profile_kind_port
+}
+
+@StringRes
+fun NotifyChannel.res(): Int = when (this) {
+    NotifyChannel.NONE -> R.string.channel_none
+    NotifyChannel.TELEGRAM -> R.string.channel_telegram
+    NotifyChannel.DISCORD -> R.string.channel_discord
+    NotifyChannel.SLACK -> R.string.channel_slack
+    NotifyChannel.MATRIX -> R.string.channel_matrix
+    NotifyChannel.OTHER -> R.string.channel_other
 }

@@ -99,7 +99,7 @@
     <string name="url_port">Le port n\'est pas valide.</string>
     <string name="about_version">Version %1$s</string>
     <string name="err_unauthorized">Le jeton d’accès a été refusé. Vérifiez-le dans les réglages.</string>
-    <string name="err_host_not_allowed">Le moniteur n’accepte pas cette adresse. Ajoutez-la à listen.allowed_hosts sur le moniteur.</string>
+    <string name="err_host_not_allowed">Le moniteur a refusé cette adresse : son nom n’est pas dans listen.allowed_hosts, ou ce téléphone est hors des adresses de listen.allowed_networks.</string>
     <string name="err_locked">Trop d’essais erronés : le moniteur a bloqué ce téléphone quelques minutes.</string>
     <string name="err_sign_in">Reconnectez-vous dans les réglages.</string>
     <string name="err_invalid_credentials">Nom d’utilisateur ou mot de passe incorrect.</string>
@@ -153,4 +153,19 @@
     <string name="profile_header_invalid">Ce nom d’en-tête n’est pas autorisé.</string>
     <string name="settings_relay">Notifications seulement (relais)</string>
     <string name="settings_relay_hint">Pas encore disponible : le moniteur n’a pas de service push. Ce commutateur reste désactivé.</string>
+    <string name="channel_title">Alertes sans connexion</string>
+    <string name="channel_hint">Le moniteur peut envoyer ses alertes tout seul vers un chat (Telegram, Discord, Slack, Matrix, MQTT ou Apprise ; à régler dans les notifications du moniteur). Choisissez le vôtre ici et ouvrez-le d’un geste. L’app n’y envoie rien.</string>
+    <string name="channel_none">Aucun</string>
+    <string name="channel_telegram">Telegram</string>
+    <string name="channel_discord">Discord</string>
+    <string name="channel_slack">Slack</string>
+    <string name="channel_matrix">Matrix</string>
+    <string name="channel_other">Autre app</string>
+    <string name="channel_link">Lien qui ouvre le chat (facultatif)</string>
+    <string name="channel_link_hint">https://... ou tg://... ; conservé chiffré sur ce téléphone.</string>
+    <string name="btn_channel_save">Enregistrer le canal</string>
+    <string name="btn_channel_open">Ouvrir le chat</string>
+    <string name="channel_saved">Canal enregistré.</string>
+    <string name="channel_link_invalid">Ce lien est inutilisable. Utilisez un lien https:// ou tg:// sans espace ni mot de passe.</string>
+    <string name="channel_open_failed">Aucune app ne peut ouvrir ce lien.</string>
 </resources>

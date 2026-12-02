@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| Version | `0.1.2` |
+| Version | `0.1.3` |
 | Maturity | Scaffolding |
 | Tests | 75 |
 | Stack | Kotlin, Jetpack Compose (Android 8.0+) |
@@ -46,7 +46,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures, the light checks of the app (eight languages, resources, secrets) and their tests run in CI. |
-| Rules and monitor client | 🟡 | 104 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
+| Rules and monitor client | 🟡 | 109 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
 | Screens and Keystore | 🟠 | Pictured in an emulator against a demo monitor; never run on a phone. |
 | Push notifications | 🔴 | The monitor has no push service, so the app offers no switch and asks no permission. |
 | Monitor routes | 🟡 | Checked against the demo monitor of the commit pinned in `.github/workflows/ci.yml`; not against a monitor in daily use. |
@@ -57,6 +57,7 @@ Each line is one part of this repository and the light says how far it is today.
 * **It asks the way the monitor asks:** the access token of the network mode, and the session of a person when the monitor has users.
 * **Read only:** proposals show the exact command and its hash; approving happens on the computer of the monitor.
 * **Remote access, off by default:** besides the home address, up to eight remote servers can be saved (a private network or VPN, a tunnel, or an open port with TLS), each with its own sealed token, an optional certificate pin and a bounded retry of the reads; the app tries home first and then the remote ones, or only the one you choose. The safest way is the private network; the open port is the last resort.
+* **Alerts without a connection:** the monitor can send its alerts by itself to Telegram, Discord, Slack, Matrix or another app; the settings remember that chat and open it with one tap. The app has no push service of its own yet.
 * **Nothing secret in the repository:** the tokens are sealed with a key of the Android Keystore; there is no Firebase file, key or keystore here.
 
 ## 🧩 Role in EH3D
@@ -119,7 +120,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-104 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
+109 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
 
 ## 🏗️ Build & Release
 

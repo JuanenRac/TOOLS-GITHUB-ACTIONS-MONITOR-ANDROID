@@ -2,6 +2,10 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.ghamonitor
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,12 +27,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import es.electrohobby3d.ghamonitor.core.ChannelLink
 import es.electrohobby3d.ghamonitor.core.ConnectionPlan
+import es.electrohobby3d.ghamonitor.core.LinkCheck
+import es.electrohobby3d.ghamonitor.core.NotifyChannel
 import es.electrohobby3d.ghamonitor.core.ProfileKind
 import es.electrohobby3d.ghamonitor.core.RemoteProfile
 
@@ -84,6 +92,7 @@ fun RemoteSection(ui: UiState, model: MonitorViewModel) {
             Text(stringResource(R.string.settings_remote_help), style = MaterialTheme.typography.bodySmall, color = MonitorColors.Muted, modifier = Modifier.padding(top = 8.dp))
         }
     }
+    ChannelPanel(ui, model)
     // The relay of notifications is a design only: the monitor has no push service, so the switch is off and cannot be turned on.
     Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -184,5 +193,56 @@ private fun ProfileForm(profile: RemoteProfile?, ui: UiState, model: MonitorView
             modifier = Modifier.testTag("profile-save"),
         ) { Text(stringResource(R.string.btn_profile_save)) }
         OutlinedButton(onClick = close) { Text(stringResource(R.string.btn_back)) }
+    }
+}
+
+/** The chat the monitor sends its alerts to: remembered here and opened with one tap; the app sends nothing to it. */
+@Composable
+private fun ChannelPanel(ui: UiState, model: MonitorViewModel) {
+    val context = LocalContext.current
+    var channel by remember(ui.settings.channel) { mutableStateOf(ui.settings.channel) }
+    var link by remember(ui.settings.channelLink) { mutableStateOf(ui.settings.channelLink) }
+    var failed by remember { mutableStateOf(false) }
+    Panel(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Text(stringResource(R.string.channel_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.channel_hint), style = MaterialTheme.typography.bodySmall, color = MonitorColors.Muted)
+        for (option in NotifyChannel.values()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = channel == option, onClick = { channel = option })
+                Text(stringResource(option.res()))
+            }
+        }
+        if (channel != NotifyChannel.NONE) {
+            OutlinedTextField(
+                value = link,
+                onValueChange = { link = it.take(ChannelLink.MAX_LENGTH) },
+                label = { Text(stringResource(R.string.channel_link)) },
+                supportingText = { Text(stringResource(R.string.channel_link_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                modifier = Modifier.fillMaxWidth().testTag("channel-link"),
+            )
+        }
+        if (ui.channelLinkBad) Text(stringResource(R.string.channel_link_invalid), color = MaterialTheme.colorScheme.error)
+        if (failed) Text(stringResource(R.string.channel_open_failed), color = MaterialTheme.colorScheme.error)
+        if (ui.notice == Notice.CHANNEL_SAVED) Text(stringResource(R.string.channel_saved))
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { model.saveChannel(channel, link) }, modifier = Modifier.testTag("channel-save")) { Text(stringResource(R.string.btn_channel_save)) }
+            OutlinedButton(
+                onClick = { failed = !openLink(context, ui.settings.channelLink) },
+                enabled = ui.settings.channel != NotifyChannel.NONE && ui.settings.channelLink.isNotEmpty(),
+            ) { Text(stringResource(R.string.btn_channel_open)) }
+        }
+    }
+}
+
+/** Opens a link that [ChannelLink] accepted, in the app that handles it; false when nothing can open it. */
+private fun openLink(context: Context, link: String): Boolean {
+    if (link.isEmpty() || ChannelLink.check(link) !is LinkCheck.Good) return false
+    return try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
     }
 }

@@ -99,7 +99,7 @@
     <string name="url_port">端口无效。</string>
     <string name="about_version">版本 %1$s</string>
     <string name="err_unauthorized">访问令牌被拒绝。请在设置中检查。</string>
-    <string name="err_host_not_allowed">监视器不接受此地址。请在监视器上将其加入 listen.allowed_hosts。</string>
+    <string name="err_host_not_allowed">监控器拒绝了此地址：其名称不在 listen.allowed_hosts 中，或此手机不在 listen.allowed_networks 的地址范围内。</string>
     <string name="err_locked">错误尝试过多：监视器已将本机锁定几分钟。</string>
     <string name="err_sign_in">请在设置中重新登录。</string>
     <string name="err_invalid_credentials">用户名或密码错误。</string>
@@ -153,4 +153,19 @@
     <string name="profile_header_invalid">不允许使用该请求头名称。</string>
     <string name="settings_relay">仅通知（中继）</string>
     <string name="settings_relay_hint">暂不可用：监控器没有推送服务。此开关保持关闭。</string>
+    <string name="channel_title">无连接通知</string>
+    <string name="channel_hint">监控器可以自行把警报发送到聊天（Telegram、Discord、Slack、Matrix、MQTT 或 Apprise；在监控器的通知设置中配置）。在这里选择你的，一键打开。应用不会向其发送任何内容。</string>
+    <string name="channel_none">无</string>
+    <string name="channel_telegram">Telegram</string>
+    <string name="channel_discord">Discord</string>
+    <string name="channel_slack">Slack</string>
+    <string name="channel_matrix">Matrix</string>
+    <string name="channel_other">其他应用</string>
+    <string name="channel_link">打开聊天的链接（可选）</string>
+    <string name="channel_link_hint">https://... 或 tg://...；加密保存在此手机上。</string>
+    <string name="btn_channel_save">保存频道</string>
+    <string name="btn_channel_open">打开聊天</string>
+    <string name="channel_saved">频道已保存。</string>
+    <string name="channel_link_invalid">该链接无法使用。请使用不含空格和密码的 https:// 或 tg:// 链接。</string>
+    <string name="channel_open_failed">没有应用可以打开该链接。</string>
 </resources>

@@ -99,7 +99,7 @@
     <string name="url_port">The port is not valid.</string>
     <string name="about_version">Version %1$s</string>
     <string name="err_unauthorized">The access token was refused. Check it in the settings.</string>
-    <string name="err_host_not_allowed">The monitor does not accept this address. Add it to listen.allowed_hosts on the monitor.</string>
+    <string name="err_host_not_allowed">The monitor refused this address: its name is not in listen.allowed_hosts, or this phone is outside the addresses of listen.allowed_networks.</string>
     <string name="err_locked">Too many wrong attempts: the monitor locked this phone out for a few minutes.</string>
     <string name="err_sign_in">Sign in again in the settings.</string>
     <string name="err_invalid_credentials">Wrong user name or password.</string>
@@ -153,4 +153,19 @@
     <string name="profile_header_invalid">That header name is not allowed.</string>
     <string name="settings_relay">Notifications only (relay)</string>
     <string name="settings_relay_hint">Not available yet: the monitor has no push service. This switch stays off.</string>
+    <string name="channel_title">Alerts without a connection</string>
+    <string name="channel_hint">The monitor can send its alerts by itself to a chat (Telegram, Discord, Slack, Matrix, MQTT or Apprise; set it up in the notifications of the monitor). Choose yours here and open it with one tap. The app sends nothing to it.</string>
+    <string name="channel_none">None</string>
+    <string name="channel_telegram">Telegram</string>
+    <string name="channel_discord">Discord</string>
+    <string name="channel_slack">Slack</string>
+    <string name="channel_matrix">Matrix</string>
+    <string name="channel_other">Other app</string>
+    <string name="channel_link">Link that opens the chat (optional)</string>
+    <string name="channel_link_hint">https://... or tg://...; it is kept sealed on this phone.</string>
+    <string name="btn_channel_save">Save channel</string>
+    <string name="btn_channel_open">Open the chat</string>
+    <string name="channel_saved">Channel saved.</string>
+    <string name="channel_link_invalid">That link cannot be used. Use an https:// or tg:// link without spaces or a password.</string>
+    <string name="channel_open_failed">No app can open that link.</string>
 </resources>

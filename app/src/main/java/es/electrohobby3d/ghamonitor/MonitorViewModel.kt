@@ -12,6 +12,7 @@ import es.electrohobby3d.ghamonitor.core.ApiConfig
 import es.electrohobby3d.ghamonitor.core.ApiException
 import es.electrohobby3d.ghamonitor.core.AppConfig
 import es.electrohobby3d.ghamonitor.core.AuthState
+import es.electrohobby3d.ghamonitor.core.ChannelLink
 import es.electrohobby3d.ghamonitor.core.ConfigException
 import es.electrohobby3d.ghamonitor.core.ConnectionPlan
 import es.electrohobby3d.ghamonitor.core.DeepLink
@@ -19,6 +20,8 @@ import es.electrohobby3d.ghamonitor.core.Endpoint
 import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.HttpUrlTransport
 import es.electrohobby3d.ghamonitor.core.LessonList
+import es.electrohobby3d.ghamonitor.core.LinkCheck
+import es.electrohobby3d.ghamonitor.core.NotifyChannel
 import es.electrohobby3d.ghamonitor.core.MonitorApi
 import es.electrohobby3d.ghamonitor.core.MonitorSettings
 import es.electrohobby3d.ghamonitor.core.MonitorUrl
@@ -49,7 +52,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class Notice { SETTINGS_SAVED, TOKEN_FORGOTTEN, CONNECTED, SIGNED_OUT, PROFILE_SAVED, PROFILE_DELETED }
+enum class Notice { SETTINGS_SAVED, TOKEN_FORGOTTEN, CONNECTED, SIGNED_OUT, PROFILE_SAVED, PROFILE_DELETED, CHANNEL_SAVED }
 
 /** The proposal open on the screen: [linkMismatch] is true when it was opened by a link whose hash is not the content the monitor holds now. */
 data class ProposalDetail(val proposal: Proposal, val linkMismatch: Boolean)
@@ -66,6 +69,7 @@ data class UiState(
     val profilesWithToken: Set<String> = emptySet(),
     val profileUrlProblem: UrlProblem? = null,
     val profileProblem: ProfileProblem? = null,
+    val channelLinkBad: Boolean = false,
     val activeRoute: String = "",
     val auth: AuthState? = null,
     val summary: Summary? = null,
@@ -198,6 +202,18 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     fun setRoute(choice: String) {
         settingsRepo.setRoute(choice)
         reloadSettings()
+    }
+
+    /** Remembers the chat the monitor sends its alerts to and the link that opens it; a link that cannot be opened safely is refused. */
+    fun saveChannel(channel: NotifyChannel, link: String) {
+        when (val checked = ChannelLink.check(link)) {
+            is LinkCheck.Bad -> _ui.update { it.copy(channelLinkBad = true, notice = null) }
+            is LinkCheck.Good -> {
+                settingsRepo.setChannel(channel, checked.link)
+                reloadSettings()
+                _ui.update { it.copy(channelLinkBad = false, notice = Notice.CHANNEL_SAVED, error = null) }
+            }
+        }
     }
 
     /** Only records the choice: the monitor has no push service yet, so nothing is sent or received. */

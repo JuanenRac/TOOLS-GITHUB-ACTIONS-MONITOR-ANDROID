@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| 版本 | `0.1.2` |
+| 版本 | `0.1.3` |
 | 成熟度 | 脚手架 |
 | 测试 | 75 |
 | 技术栈 | Kotlin、Jetpack Compose（Android 8.0+） |
@@ -46,7 +46,7 @@
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查、应用的轻量检查（八种语言、资源、机密）及其测试都在 CI 中运行。 |
-| 规则与监视器客户端 | 🟡 | 编写了 104 个 JVM 单元测试，其中包括客户端对照从演示监视器录制的响应；CI 用 Gradle 运行并核对数量，还让客户端连接正在运行的演示监视器。 |
+| 规则与监视器客户端 | 🟡 | 编写了 109 个 JVM 单元测试，其中包括客户端对照从演示监视器录制的响应；CI 用 Gradle 运行并核对数量，还让客户端连接正在运行的演示监视器。 |
 | 界面与 Keystore | 🟠 | 在模拟器中连接演示监视器截图；从未在手机上运行。 |
 | 推送通知 | 🔴 | 监视器没有推送服务，因此应用不提供开关，也不申请权限。 |
 | 监视器路由 | 🟡 | 对照 `.github/workflows/ci.yml` 固定提交的演示监视器进行检查；未对照日常使用中的监视器。 |
@@ -57,6 +57,7 @@
 * **按监视器的要求认证：** 网络模式的访问令牌；若监视器启用了用户，还有个人会话。
 * **只读：** 提案显示确切的命令及其哈希；批准在监视器所在的计算机上进行。
 * **远程访问，默认关闭：** 除家中地址外，最多可保存八个远程服务器（专用网络或 VPN、隧道、或带 TLS 的开放端口），每个都有自己加密保存的令牌、可选的证书指纹和有限次数的读取重试；应用先试家中，再试远程服务器，或只用你选择的那个。最安全的方式是专用网络，开放端口只是最后的办法。
+* **无连接通知：** 监控器可以自行把警报发送到 Telegram、Discord、Slack、Matrix 或其他应用；设置会记住该聊天并一键打开。应用自身还没有推送服务。
 * **仓库中没有机密：** 令牌用 Android Keystore 中的密钥封存；这里没有任何 Firebase 文件、密钥或 keystore。
 
 ## 🧩 在 EH3D 中的角色
@@ -119,7 +120,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-104 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。11 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
+109 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。11 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
 
 ## 🏗️ 构建与发布
 

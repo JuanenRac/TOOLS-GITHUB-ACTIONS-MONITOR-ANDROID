@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| Version | `0.1.2` |
+| Version | `0.1.3` |
 | Maturité | Échafaudage |
 | Tests | 75 |
 | Pile technique | Kotlin, Jetpack Compose (Android 8.0+) |
@@ -46,7 +46,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images, les contrôles légers de l'application (huit langues, ressources, secrets) et leurs tests s'exécutent dans la CI. |
-| Règles et client du moniteur | 🟡 | 104 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
+| Règles et client du moniteur | 🟡 | 109 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
 | Écrans et Keystore | 🟠 | Photographiés dans un émulateur contre un moniteur de démonstration ; jamais exécutés sur un téléphone. |
 | Notifications push | 🔴 | Le moniteur n’a pas de service push : l’application ne propose ni interrupteur ni demande d’autorisation. |
 | Routes du moniteur | 🟡 | Vérifiées contre le moniteur de démonstration du commit fixé dans `.github/workflows/ci.yml` ; pas contre un moniteur en usage quotidien. |
@@ -57,6 +57,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 * **Il s’identifie comme le moniteur le demande :** le jeton d’accès du mode réseau et, si le moniteur a des utilisateurs, la session d’une personne.
 * **Lecture seule :** les propositions montrent la commande exacte et son hash ; l’approbation se fait sur l’ordinateur du moniteur.
 * **Accès à distance, désactivé par défaut :** en plus de l’adresse de la maison, jusqu’à huit serveurs distants peuvent être enregistrés (réseau privé ou VPN, tunnel, ou port ouvert avec TLS), chacun avec son jeton chiffré, une empreinte de certificat facultative et une nouvelle tentative bornée des lectures ; l’app essaie d’abord la maison puis les serveurs distants, ou seulement celui que vous choisissez. La voie la plus sûre est le réseau privé ; le port ouvert est le dernier recours.
+* **Alertes sans connexion :** le moniteur peut envoyer ses alertes tout seul vers Telegram, Discord, Slack, Matrix ou une autre app ; les réglages retiennent ce chat et l’ouvrent d’un geste. L’app n’a pas encore de service push propre.
 * **Rien de secret dans le dépôt :** les jetons sont scellés avec une clé du Keystore Android ; il n’y a ici aucun fichier Firebase, clé ni keystore.
 
 ## 🧩 Rôle dans EH3D
@@ -119,7 +120,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-104 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
+109 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
 
 ## 🏗️ Compilation et publication
 

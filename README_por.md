@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.2-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,7 +29,7 @@
 
 | | |
 |---|---|
-| Versão | `0.1.2` |
+| Versão | `0.1.3` |
 | Maturidade | Estrutura inicial |
 | Testes | 75 |
 | Tecnologias | Kotlin, Jetpack Compose (Android 8.0+) |
@@ -46,7 +46,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens, as verificações leves da aplicação (oito idiomas, recursos, segredos) e os respetivos testes correm no CI. |
-| Regras e cliente do monitor | 🟡 | Estão escritos 104 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
+| Regras e cliente do monitor | 🟡 | Estão escritos 109 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
 | Ecrãs e Keystore | 🟠 | Fotografados num emulador contra um monitor de demonstração; nunca executados num telemóvel. |
 | Notificações push | 🔴 | O monitor não tem serviço push: a aplicação não oferece interruptor nem pede permissão. |
 | Rotas do monitor | 🟡 | Verificadas contra o monitor de demonstração do commit fixado em `.github/workflows/ci.yml`; não contra um monitor em uso diário. |
@@ -57,6 +57,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 * **Identifica-se como o monitor pede:** o token de acesso do modo de rede e, se o monitor tiver utilizadores, a sessão de uma pessoa.
 * **Apenas leitura:** as propostas mostram o comando exato e o seu hash; a aprovação faz-se no computador do monitor.
 * **Acesso remoto, desativado por predefinição:** além do endereço de casa, podem guardar-se até oito servidores remotos (rede privada ou VPN, túnel, ou porta aberta com TLS), cada um com o seu token cifrado, uma impressão digital de certificado opcional e uma nova tentativa limitada das leituras; a app tenta primeiro casa e depois os remotos, ou só o que escolher. A via mais segura é a rede privada; a porta aberta é o último recurso.
+* **Avisos sem ligação:** o monitor pode enviar os seus avisos por si próprio para o Telegram, Discord, Slack, Matrix ou outra app; as definições guardam esse chat e abrem-no com um toque. A app ainda não tem serviço push próprio.
 * **Nada secreto no repositório:** os tokens são selados com uma chave do Keystore do Android; aqui não há ficheiros Firebase, chaves nem keystores.
 
 ## 🧩 Papel no EH3D
@@ -119,7 +120,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-104 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
+109 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
 
 ## 🏗️ Compilação e publicação
 

@@ -99,7 +99,7 @@
     <string name="url_port">ポートが正しくありません。</string>
     <string name="about_version">バージョン %1$s</string>
     <string name="err_unauthorized">アクセストークンが拒否されました。設定を確認してください。</string>
-    <string name="err_host_not_allowed">モニターがこのアドレスを受け付けません。モニターの listen.allowed_hosts に追加してください。</string>
+    <string name="err_host_not_allowed">モニターがこのアドレスを拒否しました。名前が listen.allowed_hosts にないか、この端末が listen.allowed_networks のアドレスの外にあります。</string>
     <string name="err_locked">失敗が多すぎます。モニターがこの端末を数分間ブロックしました。</string>
     <string name="err_sign_in">設定で再度サインインしてください。</string>
     <string name="err_invalid_credentials">ユーザー名またはパスワードが違います。</string>
@@ -153,4 +153,19 @@
     <string name="profile_header_invalid">そのヘッダー名は使用できません。</string>
     <string name="settings_relay">通知のみ（リレー）</string>
     <string name="settings_relay_hint">まだ利用できません：モニターにはプッシュサービスがありません。このスイッチはオフのままです。</string>
+    <string name="channel_title">接続なしの通知</string>
+    <string name="channel_hint">モニターは通知をチャット（Telegram、Discord、Slack、Matrix、MQTT、Apprise）に自分で送れます（モニターの通知設定で行います）。ここで自分のものを選び、ワンタップで開きます。アプリからは何も送信しません。</string>
+    <string name="channel_none">なし</string>
+    <string name="channel_telegram">Telegram</string>
+    <string name="channel_discord">Discord</string>
+    <string name="channel_slack">Slack</string>
+    <string name="channel_matrix">Matrix</string>
+    <string name="channel_other">その他のアプリ</string>
+    <string name="channel_link">チャットを開くリンク（任意）</string>
+    <string name="channel_link_hint">https://... または tg://...。この端末に暗号化して保存されます。</string>
+    <string name="btn_channel_save">チャンネルを保存</string>
+    <string name="btn_channel_open">チャットを開く</string>
+    <string name="channel_saved">チャンネルを保存しました。</string>
+    <string name="channel_link_invalid">このリンクは使えません。スペースやパスワードを含まない https:// または tg:// のリンクを使ってください。</string>
+    <string name="channel_open_failed">このリンクを開けるアプリがありません。</string>
 </resources>
