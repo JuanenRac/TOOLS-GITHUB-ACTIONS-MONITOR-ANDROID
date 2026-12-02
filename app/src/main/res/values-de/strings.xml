@@ -75,6 +75,17 @@
     <string name="btn_sign_in">Anmelden</string>
     <string name="btn_sign_out">Abmelden</string>
     <string name="settings_saved">Gespeichert.</string>
+    <string name="tab_lessons">Lektionen</string>
+    <string name="lessons_subtitle">Was die CI-Fehler gelehrt haben. Nur lesen.</string>
+    <string name="lessons_apply_now">Jetzt anwenden</string>
+    <string name="lessons_library">Alle Lektionen</string>
+    <string name="lessons_off">Das Lektionsbuch ist am Monitor ausgeschaltet.</string>
+    <string name="lessons_do">Was zu tun ist: %1$s</string>
+    <string name="lessons_guard">Wächter: %1$s</string>
+    <string name="lessons_why">Warum: %1$s</string>
+    <string name="lessons_seen">%1$d Fehler in 7 Tagen</string>
+    <string name="settings_lessons">Lektionen-Tab</string>
+    <string name="settings_lessons_hint">Zeigt einen Tab nur zum Lesen mit den Lektionen des Monitors. Standardmäßig aus.</string>
     <string name="settings_token_forgotten">Der Token wurde von diesem Telefon entfernt.</string>
     <string name="settings_help_title">Was der Monitor braucht</string>
     <string name="settings_help">Auf dem Monitor: Schalten Sie listen.network ein, tragen Sie diese Adresse in listen.allowed_hosts ein, falls sie ein Name ist, und verwenden Sie das Zugriffstoken des Netzwerkmodus (setzen Sie es in MONITOR_ACCESS_TOKEN, damit es nicht bei jedem Start wechselt). Mit Benutzern (Teammodus) schalten Sie auch auth.allow_bearer ein.</string>

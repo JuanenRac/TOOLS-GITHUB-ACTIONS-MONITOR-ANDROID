@@ -75,6 +75,17 @@
     <string name="btn_sign_in">Iniciar sessão</string>
     <string name="btn_sign_out">Terminar sessão</string>
     <string name="settings_saved">Guardado.</string>
+    <string name="tab_lessons">Lições</string>
+    <string name="lessons_subtitle">O que as falhas do CI ensinaram. Só leitura.</string>
+    <string name="lessons_apply_now">Aplicar agora</string>
+    <string name="lessons_library">Todas as lições</string>
+    <string name="lessons_off">O livro de lições está desligado no monitor.</string>
+    <string name="lessons_do">O que fazer: %1$s</string>
+    <string name="lessons_guard">Guarda: %1$s</string>
+    <string name="lessons_why">Porquê: %1$s</string>
+    <string name="lessons_seen">%1$d falhas em 7 dias</string>
+    <string name="settings_lessons">Separador de lições</string>
+    <string name="settings_lessons_hint">Mostra um separador só de leitura com as lições do monitor. Desligado por predefinição.</string>
     <string name="settings_token_forgotten">O token foi removido deste telemóvel.</string>
     <string name="settings_help_title">O que o monitor precisa</string>
     <string name="settings_help">No monitor: ligue listen.network, acrescente este endereço a listen.allowed_hosts se for um nome e use o token de acesso do modo de rede (defina-o em MONITOR_ACCESS_TOKEN para não mudar em cada arranque). Com utilizadores (modo de equipa), ligue também auth.allow_bearer.</string>

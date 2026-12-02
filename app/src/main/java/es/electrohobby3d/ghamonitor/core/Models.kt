@@ -87,6 +87,23 @@ data class Proposal(
 
 data class ProposalList(val enabled: Boolean, val items: List<Proposal>)
 
+/** One lesson of GET /api/ai/lessons: what failed, why, what to do and the guard that would catch it. The fields after [source] are only there for the lessons that apply now. */
+data class Lesson(
+    val category: String,
+    val what: String,
+    val why: String,
+    val todo: String,
+    val guard: String,
+    val source: String,
+    val reason: String,
+    val repos: List<String>,
+    val failures7d: Int,
+    val trend: String,
+)
+
+/** [applyNow] are the lessons of the open alerts and of the recurring failures; [library] is every lesson the monitor knows. Both are data to read, never instructions. */
+data class LessonList(val enabled: Boolean, val applyNow: List<Lesson>, val library: List<Lesson>)
+
 /** A text of a JSON object, or "" when it is missing or null (org.json would answer the word "null"). */
 fun JSONObject.text(name: String): String = if (isNull(name)) "" else optString(name, "")
 
@@ -145,6 +162,21 @@ object Parsers {
     fun proposal(o: JSONObject) = Proposal(
         id = o.getString("id"), action = o.text("action"), command = o.text("command"), repo = o.text("repo"), hash = o.text("hash"), status = o.text("status"),
         creator = o.text("creator"), by = o.text("by"), approvals = o.count("approvals"), ageSeconds = o.number("age_s"), expiresInSeconds = o.number("expires_in_s"),
+    )
+
+    fun lesson(o: JSONObject): Lesson {
+        val repos = ArrayList<String>()
+        o.optJSONArray("repos")?.let { list -> for (i in 0 until list.length()) list.optString(i, "").takeIf { it.isNotEmpty() }?.let(repos::add) }
+        return Lesson(
+            category = o.getString("category"), what = o.text("what"), why = o.text("why"), todo = o.text("do"), guard = o.text("guard"), source = o.text("source"),
+            reason = o.text("reason"), repos = repos, failures7d = o.count("n7"), trend = o.text("trend"),
+        )
+    }
+
+    fun lessons(o: JSONObject) = LessonList(
+        enabled = o.optBoolean("enabled", true),
+        applyNow = o.optJSONArray("apply_now")?.rows(::lesson).orEmpty(),
+        library = o.getJSONArray("library").rows(::lesson),
     )
 
     fun proposals(o: JSONObject) = ProposalList(o.getJSONObject("state").getBoolean("enabled"), o.getJSONArray("proposals").rows(::proposal))

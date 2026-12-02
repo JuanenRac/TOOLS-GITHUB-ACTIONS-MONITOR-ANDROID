@@ -46,7 +46,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes, las comprobaciones ligeras de la app (ocho idiomas, recursos, secretos) y sus pruebas se ejecutan en el CI. |
-| Reglas y cliente del monitor | 🟡 | Hay 64 pruebas unitarias en la JVM, entre ellas el cliente contra respuestas grabadas de un monitor de demostración; la CI las ejecuta con Gradle, comprueba cuántas se ejecutan y lanza el cliente contra monitores de demostración en marcha. |
+| Reglas y cliente del monitor | 🟡 | Hay 71 pruebas unitarias en la JVM, entre ellas el cliente contra respuestas grabadas de un monitor de demostración; la CI las ejecuta con Gradle, comprueba cuántas se ejecutan y lanza el cliente contra monitores de demostración en marcha. |
 | Pantallas y Keystore | 🟠 | Fotografiadas en un emulador contra un monitor de demostración; nunca ejecutadas en un móvil. |
 | Notificaciones push | 🔴 | El monitor no tiene servicio push, así que la app no ofrece interruptor ni pide permiso. |
 | Rutas del monitor | 🟡 | Comprobadas contra el monitor de demostración del commit fijado en `.github/workflows/ci.yml`; no contra un monitor de uso diario. |
@@ -72,7 +72,7 @@ Cómo encajan las partes de este repositorio: quién lo usa, qué contiene y de 
 
 ## ✨ Funciones
 
-* Cinco pantallas: resumen, alertas (filtro por nivel), repositorios (ordenados por riesgo, búsqueda por nombre), propuestas (pendientes o todas, con detalle) y ajustes.
+* Cinco pantallas: resumen, alertas (filtro por nivel), repositorios (ordenados por riesgo, búsqueda por nombre), propuestas (pendientes o todas, con detalle) y ajustes; una sexta, las lecciones (solo lectura), aparece solo si la activas en los ajustes (apagada por defecto).
 * Iniciar y cerrar sesión cuando el monitor trabaja en modo equipo; cada rechazo del monitor tiene su propio mensaje.
 * Los enlaces `ghamon://proposal/<id>?hash=<hex>` abren una propuesta y avisan si su contenido cambió desde que se hizo el enlace.
 * Ocho idiomas que siguen el idioma del móvil: inglés, español, alemán, francés, italiano, japonés, chino y portugués de Portugal.
@@ -117,7 +117,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-64 pruebas unitarias se ejecutan en la JVM (`./gradlew testDebugUnitTest`) sin móvil: el cliente contra respuestas grabadas de un monitor de demostración, sus rechazos, los enlaces, los ajustes y la regla de push. Cinco de ellas hablan con monitores de demostración en marcha y se omiten salvo que el trabajo de CI "contract" los arranque. 11 pruebas de Python cubren el repositorio y las comprobaciones ligeras de la app. Nada de aquí se ha ejecutado en un móvil.
+71 pruebas unitarias se ejecutan en la JVM (`./gradlew testDebugUnitTest`) sin móvil: el cliente contra respuestas grabadas de un monitor de demostración, sus rechazos, los enlaces, los ajustes y la regla de push. Cinco de ellas hablan con monitores de demostración en marcha y se omiten salvo que el trabajo de CI "contract" los arranque. 11 pruebas de Python cubren el repositorio y las comprobaciones ligeras de la app. Nada de aquí se ha ejecutado en un móvil.
 
 ## 🏗️ Compilación y publicación
 

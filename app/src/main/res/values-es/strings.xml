@@ -75,6 +75,17 @@
     <string name="btn_sign_in">Iniciar sesión</string>
     <string name="btn_sign_out">Cerrar sesión</string>
     <string name="settings_saved">Guardado.</string>
+    <string name="tab_lessons">Lecciones</string>
+    <string name="lessons_subtitle">Lo que enseñaron los fallos del CI. Solo lectura.</string>
+    <string name="lessons_apply_now">Aplicar ahora</string>
+    <string name="lessons_library">Todas las lecciones</string>
+    <string name="lessons_off">El libro de lecciones está apagado en el monitor.</string>
+    <string name="lessons_do">Qué hacer: %1$s</string>
+    <string name="lessons_guard">Guardia: %1$s</string>
+    <string name="lessons_why">Por qué: %1$s</string>
+    <string name="lessons_seen">%1$d fallos en 7 días</string>
+    <string name="settings_lessons">Pestaña de lecciones</string>
+    <string name="settings_lessons_hint">Muestra una pestaña de solo lectura con las lecciones del monitor. Apagada por defecto.</string>
     <string name="settings_token_forgotten">Se quitó el token de este móvil.</string>
     <string name="settings_help_title">Qué necesita el monitor</string>
     <string name="settings_help">En el monitor: activa listen.network, añade esta dirección a listen.allowed_hosts si es un nombre y usa el token de acceso del modo red (ponlo en MONITOR_ACCESS_TOKEN para que no cambie en cada arranque). Con usuarios (modo equipo), activa también auth.allow_bearer.</string>

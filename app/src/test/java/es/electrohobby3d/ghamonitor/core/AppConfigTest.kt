@@ -19,6 +19,18 @@ class AppConfigTest {
         assertEquals(Level.CRITICAL, push.onlyLevel)
     }
 
+    @Test fun theLessonsTabIsOffByDefaultAndCapped() {
+        val lessons = Assets.config().lessons
+        assertFalse(lessons.enabledByDefault)
+        assertTrue(lessons.maxShown in 1..500)
+        assertEquals("/api/ai/lessons", Assets.config().path("lessons"))
+    }
+
+    @Test fun aFileWithoutTheLessonsBlockIsRefused() {
+        val text = Assets.configText().replace("\"lessons\": {", "\"other\": {")
+        assertThrows(ConfigException::class.java) { AppConfig.parse(text) }
+    }
+
     @Test fun theEndpointsAreTheRoutesTheMonitorServes() {
         val config = Assets.config()
         assertEquals("/api/alerts", config.path("alerts"))

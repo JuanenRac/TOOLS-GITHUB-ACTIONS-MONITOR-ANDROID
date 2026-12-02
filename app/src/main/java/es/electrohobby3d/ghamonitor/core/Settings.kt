@@ -18,16 +18,24 @@ interface SecretBox {
 }
 
 /** [token] is the access token of the monitor; [session] the session of a person ("" unless the monitor asks to sign in and they did). */
-data class MonitorSettings(val baseUrl: String, val token: String, val session: String = "", val userName: String = "") {
+data class MonitorSettings(val baseUrl: String, val token: String, val session: String = "", val userName: String = "", val showLessons: Boolean = false) {
     val configured: Boolean get() = baseUrl.isNotEmpty() && token.isNotEmpty()
 }
 
 /** True when a kept session is no longer accepted: the monitor asks to sign in although one was sent with the question. */
 fun sessionIsOver(auth: AuthState, session: String): Boolean = auth.needsSignIn && session.isNotEmpty()
 
-class SettingsRepository(private val store: KeyValueStore, private val box: SecretBox) {
+class SettingsRepository(private val store: KeyValueStore, private val box: SecretBox, private val showLessonsByDefault: Boolean = false) {
     /** What is kept; a token that cannot be opened is dropped (it is not guessed). */
-    fun load(): MonitorSettings = MonitorSettings(store.get(KEY_URL).orEmpty(), open(KEY_TOKEN), open(KEY_SESSION), store.get(KEY_USER).orEmpty())
+    fun load(): MonitorSettings = MonitorSettings(store.get(KEY_URL).orEmpty(), open(KEY_TOKEN), open(KEY_SESSION), store.get(KEY_USER).orEmpty(), showLessons())
+
+    private fun showLessons(): Boolean = when (store.get(KEY_LESSONS)) {
+        "1" -> true
+        "0" -> false
+        else -> showLessonsByDefault
+    }
+
+    fun setShowLessons(on: Boolean) { store.put(KEY_LESSONS, if (on) "1" else "0") }
 
     private fun open(key: String): String {
         val sealed = store.get(key) ?: return ""
@@ -65,5 +73,6 @@ class SettingsRepository(private val store: KeyValueStore, private val box: Secr
         const val KEY_TOKEN = "monitor_token_sealed"
         const val KEY_SESSION = "monitor_session_sealed"
         const val KEY_USER = "user_name"
+        const val KEY_LESSONS = "show_lessons"
     }
 }

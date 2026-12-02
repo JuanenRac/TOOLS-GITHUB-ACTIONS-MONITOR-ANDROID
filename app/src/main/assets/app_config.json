@@ -12,7 +12,8 @@
     "accounts": "/api/accounts",
     "alerts": "/api/alerts",
     "team_health": "/api/team/health",
-    "proposals": "/api/ai/actions"
+    "proposals": "/api/ai/actions",
+    "lessons": "/api/ai/lessons"
   },
   "push": {
     "enabled_by_default": false,
@@ -20,6 +21,10 @@
     "max_title_chars": 100,
     "remember_alert_ids": 100,
     "channel_id": "critical_alerts"
+  },
+  "lessons": {
+    "enabled_by_default": false,
+    "max_shown": 40
   },
   "deep_link": {
     "scheme": "ghamon",

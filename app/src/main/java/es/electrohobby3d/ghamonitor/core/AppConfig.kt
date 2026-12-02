@@ -18,12 +18,16 @@ data class PushConfig(
     val channelId: String,
 )
 
+/** The lessons tab is off until the person turns it on in the settings; [maxShown] caps how many lessons one list shows. */
+data class LessonsConfig(val enabledByDefault: Boolean, val maxShown: Int)
+
 data class DeepLinkConfig(val scheme: String, val host: String)
 
 data class AppConfig(
     val api: ApiConfig,
     val endpoints: Map<String, String>,
     val push: PushConfig,
+    val lessons: LessonsConfig,
     val deepLink: DeepLinkConfig,
 ) {
     /** The path of an endpoint of the monitor. */
@@ -31,7 +35,7 @@ data class AppConfig(
 
     companion object {
         /** Names every endpoint the app calls: a file without one is refused when it is read, not when the screen opens. */
-        val REQUIRED_ENDPOINTS = listOf("auth_me", "login", "logout", "health", "accounts", "alerts", "team_health", "proposals")
+        val REQUIRED_ENDPOINTS = listOf("auth_me", "login", "logout", "health", "accounts", "alerts", "team_health", "proposals", "lessons")
         private val SEGMENT = Regex("^[A-Za-z0-9_.-]{1,100}\$")
         private val PATH = Regex("^/api/[A-Za-z0-9_/-]{1,150}\$")
 
@@ -41,6 +45,7 @@ data class AppConfig(
                 val api = root.getJSONObject("api")
                 val endpoints = root.getJSONObject("endpoints")
                 val push = root.getJSONObject("push")
+                val lessons = root.getJSONObject("lessons")
                 val link = root.getJSONObject("deep_link")
                 val map = LinkedHashMap<String, String>()
                 for (name in REQUIRED_ENDPOINTS) {
@@ -63,6 +68,7 @@ data class AppConfig(
                         rememberAlertIds = ranged(push.getInt("remember_alert_ids"), 10, 5000, "remember_alert_ids"),
                         channelId = push.getString("channel_id").also { if (!SEGMENT.matches(it)) throw ConfigException("bad channel id") },
                     ),
+                    lessons = LessonsConfig(lessons.getBoolean("enabled_by_default"), ranged(lessons.getInt("max_shown"), 1, 500, "max_shown")),
                     deepLink = DeepLinkConfig(link.getString("scheme"), link.getString("host")),
                 )
             } catch (e: JSONException) {
