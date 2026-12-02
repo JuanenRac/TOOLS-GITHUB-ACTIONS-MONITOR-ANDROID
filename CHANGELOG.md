@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Code scanning of the repository:** a CodeQL workflow reads the Kotlin of the app, the Python of the tools and the workflows every week and on each push to main; its findings are warnings in the Security tab and it does not gate merges.
 - **The token and the password are typed as passwords:** the phone keyboard no longer learns or suggests them; the address field uses the keyboard for addresses.
 - **Plain http never goes through the proxy of the phone,** so the token of a monitor on the home network is not handed to a proxy.
 - **A session that ran out is forgotten when the connection is checked,** and the settings offer to sign in again instead of still saying "signed in".
