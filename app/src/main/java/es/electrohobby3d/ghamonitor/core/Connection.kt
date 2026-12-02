@@ -69,8 +69,10 @@ class ProfileRepository(
         if (token.isEmpty()) return null
         val pins = if (profile.pin.isEmpty()) emptyList() else listOfNotNull(CertPin.parse(profile.pin))
         val headers = LinkedHashMap<String, String>()
-        if (profile.headerName.isNotEmpty()) open(KEY_HEADER + profile.id).let { if (it.isNotEmpty()) headers[profile.headerName] = it }
-        if (profile.headerName2.isNotEmpty()) open(KEY_HEADER2 + profile.id).let { if (it.isNotEmpty()) headers[profile.headerName2] = it }
+        val first = if (profile.headerName.isEmpty()) "" else open(KEY_HEADER + profile.id)
+        if (first.isNotEmpty()) headers[profile.headerName] = first
+        val second = if (profile.headerName2.isEmpty()) "" else open(KEY_HEADER2 + profile.id)
+        if (second.isNotEmpty()) headers[profile.headerName2] = second
         return Endpoint(profile.id, profile.name, profile.baseUrl, token, pins, headers, remote = true, kindRank = profile.kind.ordinal)
     }
 

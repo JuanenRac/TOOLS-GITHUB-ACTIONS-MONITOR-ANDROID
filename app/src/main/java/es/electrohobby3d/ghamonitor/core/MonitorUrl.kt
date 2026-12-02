@@ -19,14 +19,14 @@ sealed class UrlCheck {
 enum class UrlProblem { EMPTY, UNREADABLE, SCHEME, HOST, CREDENTIALS, EXTRA, CLEAR_TEXT_OUTSIDE_HOME, PORT, REMOTE_NEEDS_HTTPS, CLEAR_TEXT_OUTSIDE_VPN }
 
 object MonitorUrl {
-    fun check(input: String): UrlCheck = parse(input, ::isHomeHost, UrlProblem.CLEAR_TEXT_OUTSIDE_HOME)
+    fun check(input: String): UrlCheck = parse(input, { isHomeHost(it) }, UrlProblem.CLEAR_TEXT_OUTSIDE_HOME)
 
     /**
      * The address of a remote server. A tunnel and an open port are on the internet, so they need https always. A private network (VPN) already encrypts the traffic, so plain http is
      * accepted only for private addresses, the 100.64.0.0/10 range of Tailscale and the .ts.net names of its MagicDNS.
      */
     fun checkRemote(kind: ProfileKind, input: String): UrlCheck = when (kind) {
-        ProfileKind.VPN -> parse(input, ::isPrivateNetworkHost, UrlProblem.CLEAR_TEXT_OUTSIDE_VPN)
+        ProfileKind.VPN -> parse(input, { isPrivateNetworkHost(it) }, UrlProblem.CLEAR_TEXT_OUTSIDE_VPN)
         ProfileKind.TUNNEL, ProfileKind.PORT -> parse(input, { false }, UrlProblem.REMOTE_NEEDS_HTTPS)
     }
 
