@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The version code check reads the version name as the build makes it:** it no longer fails on a version name that differs from the source only in a trailing `.0`.
 - **The build checks the version code:** continuous integration and the manual APK build fail when the version of the app changes without a strictly higher `versionCode` than the latest published release, which Android needs to offer an update.
 
 ## [0.1.3] - Remote access, strict secure connections and alerts without a connection
