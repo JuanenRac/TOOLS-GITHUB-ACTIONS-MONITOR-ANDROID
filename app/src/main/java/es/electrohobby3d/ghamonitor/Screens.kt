@@ -2,6 +2,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.ghamonitor
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.electrohobby3d.ghamonitor.core.Alert
+import es.electrohobby3d.ghamonitor.core.Elapsed
 import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.Format
 import es.electrohobby3d.ghamonitor.core.RepoRow
@@ -82,6 +84,7 @@ fun MonitorApp(model: MonitorViewModel) {
             else -> { if (ui.auth == null) model.checkConnection() }
         }
     }
+    BackHandler(enabled = ui.showAbout) { model.showAbout(false) }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -100,6 +103,8 @@ fun MonitorApp(model: MonitorViewModel) {
         Surface(Modifier.padding(padding).fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (ui.configProblem) {
                 Message(stringResource(R.string.err_config))
+            } else if (ui.showAbout) {
+                AboutScreen(ui, model)
             } else if (ui.tab == MainActivity.TAB_SETTINGS) {
                 SettingsScreen(ui, model)
             } else if (!ui.settings.configured) {
@@ -129,11 +134,48 @@ fun Message(text: String) {
     Text(text, modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onBackground)
 }
 
+/** What a failure of a call looks like: its text, which route of the monitor it was and how long the app waited, and a button to try again when trying again can help. */
 @Composable
-fun ErrorLine(key: ErrorKey?) {
-    if (key != null) {
-        Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Error) {
-            Text(stringResource(key.res()), color = MonitorColors.Text, modifier = Modifier.testTag("error"))
+fun ErrorLine(ui: UiState, model: MonitorViewModel, key: ErrorKey? = ui.error) {
+    if (key == null) return
+    Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Error) {
+        val ofPairedPhone = key == ErrorKey.UNAUTHORIZED && ui.settings.paired
+        Text(stringResource(if (ofPairedPhone) R.string.err_unauthorized_paired else key.res()), color = MonitorColors.Text, modifier = Modifier.testTag("error"))
+        ui.errorDetail?.let { detail ->
+            val way = routeLabel(detail.routeId, ui)
+            val waited = stringResource(R.string.error_waited, Elapsed.text(detail.elapsedMs))
+            Muted(listOf(way, detail.path, waited).filter { it.isNotEmpty() }.joinToString(" - "), Modifier.testTag("error-detail"))
+        }
+        if (key in RETRYABLE) OutlinedButton(onClick = { model.retry() }, modifier = Modifier.padding(top = 8.dp).testTag("retry")) { Text(stringResource(R.string.btn_retry)) }
+    }
+}
+
+private val RETRYABLE = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT, ErrorKey.SERVER_ERROR, ErrorKey.BAD_RESPONSE, ErrorKey.RATE_LIMITED)
+
+/** While the monitor has not answered and there is nothing to show yet, the page says it is waiting and for how long at most, instead of staying blank. */
+@Composable
+fun WaitingLine(ui: UiState, empty: Boolean) {
+    if (ui.loading && empty) Muted(stringResource(R.string.waiting_monitor, ui.waitSeconds), Modifier.padding(vertical = 8.dp).testTag("waiting"))
+}
+
+/** The last picture is shown because the monitor did not answer: the time it was read is said, so it is never taken for fresh. */
+@Composable
+fun StaleLine(ui: UiState, tab: Int) {
+    val at = ui.staleAt[tab] ?: return
+    val zone = remember { ZoneId.systemDefault() }
+    Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Warning) {
+        Text(stringResource(R.string.stale_picture, Format.moment(at.toString(), zone)), modifier = Modifier.testTag("stale"))
+    }
+}
+
+/** A newer version of the app is published: one tap opens the About screen, where it is downloaded and installed only when the person presses the button. */
+@Composable
+fun UpdateNotice(ui: UiState, model: MonitorViewModel) {
+    val state = ui.update
+    if (state is UpdateState.Available) {
+        Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Accent, onClick = { model.showAbout(true) }) {
+            Text(stringResource(R.string.update_available, state.update.version), modifier = Modifier.testTag("update-notice"))
+            Muted(stringResource(R.string.update_tap))
         }
     }
 }
@@ -153,8 +195,8 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun Muted(text: String) {
-    Text(text, style = MaterialTheme.typography.bodySmall, color = MonitorColors.Muted)
+fun Muted(text: String, modifier: Modifier = Modifier) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MonitorColors.Muted, modifier = modifier)
 }
 
 @Composable
@@ -188,7 +230,11 @@ private fun SummaryScreen(ui: UiState, model: MonitorViewModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         val health = data?.health
         ScreenTitle(stringResource(R.string.tab_summary), if (health != null) stringResource(R.string.summary_monitor, health.version) else "")
-        ErrorLine(ui.error ?: data?.error)
+        UpdateNotice(ui, model)
+        StaleLine(ui, MainActivity.TAB_SUMMARY)
+        ErrorLine(ui, model, ui.error ?: data?.error)
+        WaitingLine(ui, data == null)
+        data?.problems?.forEach { problem -> Muted(listOf(problem.path, Elapsed.text(problem.elapsedMs), stringResource(problem.key.res())).filter { it.isNotEmpty() }.joinToString(" - ")) }
         if (data != null) {
             if (health?.lite == true) Message(stringResource(R.string.summary_lite))
             if (health?.offline == true) Message(stringResource(R.string.summary_offline))
@@ -240,7 +286,9 @@ private fun AlertsScreen(ui: UiState, model: MonitorViewModel) {
                 )
             }
         }
-        ErrorLine(ui.error)
+        StaleLine(ui, MainActivity.TAB_ALERTS)
+        ErrorLine(ui, model)
+        WaitingLine(ui, list == null)
         LazyColumn(Modifier.weight(1f)) {
             items(list?.items.orEmpty()) { AlertCard(it) }
             item {
@@ -273,7 +321,9 @@ private fun ReposScreen(ui: UiState, model: MonitorViewModel) {
             ScreenTitle(stringResource(R.string.tab_repos), if (team != null) stringResource(R.string.repos_counts, team.shown, team.all) else "")
             OutlinedTextField(value = typed, onValueChange = { typed = it.take(80) }, label = { Text(stringResource(R.string.repos_filter)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Button(onClick = { model.loadRepos(typed) }, modifier = Modifier.padding(vertical = 8.dp)) { Text(stringResource(R.string.repos_search)) }
-            ErrorLine(ui.error)
+            StaleLine(ui, MainActivity.TAB_REPOS)
+            ErrorLine(ui, model)
+            WaitingLine(ui, team == null)
             if (team != null) {
                 RepoTotals(team.ok, team.warn, team.bad)
                 if (team.truncated) Muted(stringResource(R.string.repos_truncated, team.repos.size))

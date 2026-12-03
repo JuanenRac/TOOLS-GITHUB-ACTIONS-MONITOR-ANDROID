@@ -12,8 +12,8 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.1.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,9 +29,9 @@
 
 | | |
 |---|---|
-| Version | `0.1.3` |
+| Version | `0.1.4` |
 | Maturity | Scaffolding |
-| Tests | 75 |
+| Tests | 153 |
 | Stack | Kotlin, Jetpack Compose (Android 8.0+) |
 | On real hardware | Not tested on a real phone (preliminary) |
 
@@ -46,7 +46,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures, the light checks of the app (eight languages, resources, secrets) and their tests run in CI. |
-| Rules and monitor client | 🟡 | 109 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
+| Rules and monitor client | 🟡 | 153 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
 | Screens and Keystore | 🟠 | Pictured in an emulator against a demo monitor; never run on a phone. |
 | Push notifications | 🔴 | The monitor has no push service, so the app offers no switch and asks no permission. |
 | Monitor routes | 🟡 | Checked against the demo monitor of the commit pinned in `.github/workflows/ci.yml`; not against a monitor in daily use. |
@@ -77,6 +77,9 @@ How the parts of this repository fit together: who uses it, what it holds and wh
 * Five screens: summary, alerts (filter by level), repositories (ranked by risk, search by name), proposals (pending or all, with details) and settings; a sixth, lessons (read only), appears only when you turn it on in the settings (off by default).
 * Sign in and out when the monitor works in team mode; each refusal of the monitor has its own message.
 * Links `ghamon://proposal/<id>?hash=<hex>` open one proposal and warn when its content changed since the link was made.
+* Pairing with a code: the monitor shows a QR code and a code that works once; scan it, press "Open in the Android app" and press Pair, or paste the link or type the code. The phone gets a token of its own that the monitor can take away, so the long access token is never typed. Every token, password and key field has an eye to see what was typed.
+* Updates from GitHub: the About screen looks at the releases of this repository (only when you press the button, or at start if you turn that on), downloads the signed APK, checks its SHA-256, its signature against the installed app and its version code, and opens the installer of Android; nothing is installed without your confirmation.
+* A monitor that is slow does not leave a blank page: the screens say that they are waiting and for how long at most, a failure names the route and how long the app waited, a button tries again, and the last picture (kept sealed, switch in the settings) is shown with the time it was read.
 * Eight languages that follow the language of the phone: English, Spanish, German, French, Italian, Japanese, Chinese and European Portuguese.
 
 The pictures are of the app in an emulator, against a demo monitor with invented data:
@@ -96,6 +99,7 @@ The pictures are of the app in an emulator, against a demo monitor with invented
 
 * Reads: `GET /api/auth/me`, `/api/health`, `/api/alerts`, `/api/team/health`, `/api/ai/actions` and `/api/accounts` (several accounts only).
 * Signing in and out: `POST /api/auth/login` (`client: "api"`) and `POST /api/auth/logout`.
+* Pairing: `POST /api/pair/redeem` (`code`, `client: "api"`) gives the token of the device; the link `ghamon://pair?u=<address>&c=<code>` fills in the pairing screen.
 * Headers: `X-Monitor-Access` with the access token and, in team mode, `Authorization: Bearer` with the session.
 * Link: `ghamon://proposal/<id>?hash=<64 hex characters>`.
 
@@ -120,7 +124,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-109 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
+153 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
 
 ## 🏗️ Build & Release
 

@@ -12,8 +12,8 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.1.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,9 +29,9 @@
 
 | | |
 |---|---|
-| バージョン | `0.1.3` |
+| バージョン | `0.1.4` |
 | 成熟度 | 足場 |
-| テスト | 75 |
+| テスト | 153 |
 | 技術スタック | Kotlin、Jetpack Compose（Android 8.0 以上） |
 | 実機での動作 | 実際のスマートフォンでは未テスト（暫定版） |
 
@@ -46,7 +46,7 @@
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリのチェック、画像のチェック、アプリの軽量チェック（8 言語、リソース、機密）とそのテストが CI で実行されます。 |
-| ルールとモニタークライアント | 🟡 | デモモニターから記録した応答に対するクライアントを含む 109 件の JVM 単体テストがあり、CI が Gradle で実行して件数を確認し、稼働中のデモモニターに対してもクライアントを実行します。 |
+| ルールとモニタークライアント | 🟡 | デモモニターから記録した応答に対するクライアントを含む 153 件の JVM 単体テストがあり、CI が Gradle で実行して件数を確認し、稼働中のデモモニターに対してもクライアントを実行します。 |
 | 画面と Keystore | 🟠 | エミュレーターでデモモニターに対して撮影しました。実機では未実行です。 |
 | プッシュ通知 | 🔴 | モニターにプッシュサービスがないため、アプリはスイッチを表示せず権限も要求しません。 |
 | モニターのルート | 🟡 | `.github/workflows/ci.yml` で固定したコミットのデモモニターで確認しました。日常運用中のモニターでは未確認です。 |
@@ -77,6 +77,9 @@ TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID は GitHub Actions Monitor（TOOLS-GITHUB-A
 * 5 つの画面: 概要、アラート (レベルで絞り込み)、リポジトリ (リスク順、名前で検索)、提案 (保留中またはすべて、詳細付き)、設定。6 つ目の「教訓」(閲覧のみ) は、設定でオンにしたときだけ表示されます (初期設定ではオフ)。
 * モニターがチームモードの場合はサインインとサインアウト。モニターの拒否理由ごとに専用のメッセージを表示します。
 * リンク `ghamon://proposal/<id>?hash=<hex>` は提案を 1 件開き、作成後に内容が変わっていれば警告します。
+* コードでのペアリング:モニターがQRコードと一度だけ使えるコードを表示します。読み取って「Androidアプリで開く」を押し、ペアリングを押すか、リンクを貼り付けるかコードを入力します。スマートフォンはモニターが取り消せる専用トークンを受け取るため、長いアクセストークンを入力する必要はありません。トークン、パスワード、鍵の入力欄にはすべて、入力内容を確認できる目のボタンがあります。
+* GitHubからのアップデート:アプリ情報画面がこのリポジトリのリリースを確認し(ボタンを押したとき、またはオンにした場合は起動時のみ)、署名済みAPKをダウンロードして、SHA-256、インストール済みアプリとの署名、バージョンコードを検証し、Androidのインストーラーを開きます。確認なしには何もインストールされません。
+* モニターが遅くても空白のままになりません:画面は待機中であることと最長の待ち時間を表示し、失敗時は経路と待機時間を示し、再試行ボタンがあり、最後の画面(暗号化して保存、設定にスイッチあり)を読み取り時刻とともに表示します。
 * 端末の言語に合わせる 8 言語: 英語、スペイン語、ドイツ語、フランス語、イタリア語、日本語、中国語、ヨーロッパポルトガル語。
 
 画像は、架空データのデモモニターに接続したエミュレーター上のアプリです。
@@ -96,6 +99,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID は GitHub Actions Monitor（TOOLS-GITHUB-A
 
 * 読み取り: `GET /api/auth/me`、`/api/health`、`/api/alerts`、`/api/team/health`、`/api/ai/actions`、`/api/accounts` (複数アカウントのみ)。
 * サインインとサインアウト: `POST /api/auth/login` (`client: "api"`) と `POST /api/auth/logout`。
+* ペアリング:`POST /api/pair/redeem`(`code`、`client: "api"`)がデバイスのトークンを返します。リンク `ghamon://pair?u=<アドレス>&c=<コード>` がペアリング画面に入力します。
 * ヘッダー: アクセストークンは `X-Monitor-Access`、チームモードではセッションを `Authorization: Bearer` で送ります。
 * リンク: `ghamon://proposal/<id>?hash=<16 進数 64 文字>`。
 
@@ -120,7 +124,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-109 件の単体テストが JVM 上で端末なしに実行されます (`./gradlew testDebugUnitTest`): デモモニターから記録した応答に対するクライアント、拒否、リンク、設定、プッシュのルール。うち 5 件は稼働中のデモモニターと通信し、CI ジョブ "contract" が起動しない限りスキップされます。11 件の Python テストがリポジトリとアプリの軽量チェックを扱います。実機では何も実行していません。
+153 件の単体テストが JVM 上で端末なしに実行されます (`./gradlew testDebugUnitTest`): デモモニターから記録した応答に対するクライアント、拒否、リンク、設定、プッシュのルール。うち 5 件は稼働中のデモモニターと通信し、CI ジョブ "contract" が起動しない限りスキップされます。11 件の Python テストがリポジトリとアプリの軽量チェックを扱います。実機では何も実行していません。
 
 ## 🏗️ ビルドとリリース
 

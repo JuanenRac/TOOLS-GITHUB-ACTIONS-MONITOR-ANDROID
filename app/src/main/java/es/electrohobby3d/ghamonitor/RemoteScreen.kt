@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import es.electrohobby3d.ghamonitor.core.ChannelLink
 import es.electrohobby3d.ghamonitor.core.ConnectionPlan
@@ -135,15 +134,13 @@ private fun ProfileForm(profile: RemoteProfile?, ui: UiState, model: MonitorView
     }
     OutlinedTextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.profile_url)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth().testTag("profile-url"))
     ui.profileUrlProblem?.let { Text(stringResource(it.res()), color = MaterialTheme.colorScheme.error) }
-    OutlinedTextField(
+    SecretField(
         value = token,
         onValueChange = { token = it },
-        label = { Text(stringResource(R.string.profile_token)) },
-        supportingText = { Text(stringResource(if (hasToken) R.string.settings_token_kept else R.string.settings_token_empty)) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("profile-token"),
+        label = stringResource(R.string.profile_token),
+        supporting = stringResource(if (hasToken) R.string.settings_token_kept else R.string.settings_token_empty),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        tag = "profile-token",
     )
     OutlinedTextField(
         value = pin,
@@ -161,14 +158,12 @@ private fun ProfileForm(profile: RemoteProfile?, ui: UiState, model: MonitorView
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
-    OutlinedTextField(
+    SecretField(
         value = headerValue,
         onValueChange = { headerValue = it.take(300) },
-        label = { Text(stringResource(R.string.profile_header_value)) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        label = stringResource(R.string.profile_header_value),
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        tag = "profile-header-value",
     )
     OutlinedTextField(
         value = headerName2,
@@ -177,14 +172,12 @@ private fun ProfileForm(profile: RemoteProfile?, ui: UiState, model: MonitorView
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
-    OutlinedTextField(
+    SecretField(
         value = headerValue2,
         onValueChange = { headerValue2 = it.take(300) },
-        label = { Text(stringResource(R.string.profile_header_value)) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        label = stringResource(R.string.profile_header_value),
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        tag = "profile-header-value2",
     )
     ui.profileProblem?.let { Text(stringResource(it.res()), color = MaterialTheme.colorScheme.error) }
     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -12,8 +12,8 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.1.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,9 +29,9 @@
 
 | | |
 |---|---|
-| 版本 | `0.1.3` |
+| 版本 | `0.1.4` |
 | 成熟度 | 脚手架 |
-| 测试 | 75 |
+| 测试 | 153 |
 | 技术栈 | Kotlin、Jetpack Compose（Android 8.0+） |
 | 真实硬件 | 未在真实手机上测试（预览版） |
 
@@ -46,7 +46,7 @@
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查、应用的轻量检查（八种语言、资源、机密）及其测试都在 CI 中运行。 |
-| 规则与监视器客户端 | 🟡 | 编写了 109 个 JVM 单元测试，其中包括客户端对照从演示监视器录制的响应；CI 用 Gradle 运行并核对数量，还让客户端连接正在运行的演示监视器。 |
+| 规则与监视器客户端 | 🟡 | 编写了 153 个 JVM 单元测试，其中包括客户端对照从演示监视器录制的响应；CI 用 Gradle 运行并核对数量，还让客户端连接正在运行的演示监视器。 |
 | 界面与 Keystore | 🟠 | 在模拟器中连接演示监视器截图；从未在手机上运行。 |
 | 推送通知 | 🔴 | 监视器没有推送服务，因此应用不提供开关，也不申请权限。 |
 | 监视器路由 | 🟡 | 对照 `.github/workflows/ci.yml` 固定提交的演示监视器进行检查；未对照日常使用中的监视器。 |
@@ -77,6 +77,9 @@ TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID 是 GitHub Actions Monitor（TOOLS-GITHUB-A
 * 五个界面：概览、告警（按级别筛选）、仓库（按风险排序，可按名称搜索）、提案（待处理或全部，含详情）和设置；第六个“经验教训”（只读）仅在你于设置中打开时出现（默认关闭）。
 * 监视器以团队模式运行时可登录和退出；监视器的每种拒绝都有单独的提示。
 * 链接 `ghamon://proposal/<id>?hash=<hex>` 打开一个提案；若其内容在链接生成后发生变化，会给出警告。
+* 用配对码配对:监控器显示二维码和只能使用一次的配对码;扫描后点按“在 Android 应用中打开”再点按“配对”,或粘贴链接、输入配对码。手机会得到监控器可撤销的专属令牌,因此无需输入冗长的访问令牌。所有令牌、密码和密钥输入框都带有可查看输入内容的眼睛图标。
+* 从 GitHub 更新:“关于”页面会查看本仓库的版本(仅在你点按按钮时,或在你开启后于启动时),下载已签名的 APK,校验其 SHA-256、相对于已安装应用的签名以及版本号,然后打开 Android 安装程序;未经你确认不会安装任何内容。
+* 监控器变慢时不会留下空白页:各页面会说明正在等待及最长等待时间,失败时会指出路径和等待时长,可点按重试,并显示最后一次的画面(加密保存,可在设置中开关)及其读取时间。
 * 跟随手机语言的八种语言：英语、西班牙语、德语、法语、意大利语、日语、中文和欧洲葡萄牙语。
 
 截图为模拟器中的应用，连接的是使用虚构数据的演示监视器：
@@ -96,6 +99,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID 是 GitHub Actions Monitor（TOOLS-GITHUB-A
 
 * 读取：`GET /api/auth/me`、`/api/health`、`/api/alerts`、`/api/team/health`、`/api/ai/actions` 和 `/api/accounts`（仅多账户）。
 * 登录与退出：`POST /api/auth/login`（`client: "api"`）和 `POST /api/auth/logout`。
+* 配对:`POST /api/pair/redeem`(`code`、`client: "api"`)返回设备令牌;链接 `ghamon://pair?u=<地址>&c=<配对码>` 会填入配对页面。
 * 请求头：`X-Monitor-Access` 携带访问令牌；团队模式下另用 `Authorization: Bearer` 携带会话。
 * 链接：`ghamon://proposal/<id>?hash=<64 个十六进制字符>`。
 
@@ -120,7 +124,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-109 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。11 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
+153 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。11 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
 
 ## 🏗️ 构建与发布
 

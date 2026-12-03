@@ -191,6 +191,7 @@ class RoutedMonitor(private val routes: List<Route>, private val skipMs: Long, p
                 failedAt.remove(route.id)
                 return value
             } catch (e: ApiException) {
+                e.routeId = route.id      // the way that failed, for the line that tells the person which route it was
                 if (e.key !in FALLBACK) throw e
                 failedAt[route.id] = now
                 last = e
