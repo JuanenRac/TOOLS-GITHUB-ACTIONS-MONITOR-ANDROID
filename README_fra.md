@@ -12,8 +12,8 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.1.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,9 +29,9 @@
 
 | | |
 |---|---|
-| Version | `0.1.3` |
+| Version | `0.1.4` |
 | Maturité | Échafaudage |
-| Tests | 75 |
+| Tests | 153 |
 | Pile technique | Kotlin, Jetpack Compose (Android 8.0+) |
 | Sur du matériel réel | Non testée sur un vrai téléphone (préliminaire) |
 
@@ -46,7 +46,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images, les contrôles légers de l'application (huit langues, ressources, secrets) et leurs tests s'exécutent dans la CI. |
-| Règles et client du moniteur | 🟡 | 109 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
+| Règles et client du moniteur | 🟡 | 153 tests unitaires JVM sont écrits, dont le client contre des réponses enregistrées d’un moniteur de démonstration ; la CI les exécute avec Gradle, vérifie leur nombre et lance le client contre des moniteurs de démonstration en marche. |
 | Écrans et Keystore | 🟠 | Photographiés dans un émulateur contre un moniteur de démonstration ; jamais exécutés sur un téléphone. |
 | Notifications push | 🔴 | Le moniteur n’a pas de service push : l’application ne propose ni interrupteur ni demande d’autorisation. |
 | Routes du moniteur | 🟡 | Vérifiées contre le moniteur de démonstration du commit fixé dans `.github/workflows/ci.yml` ; pas contre un moniteur en usage quotidien. |
@@ -77,6 +77,9 @@ Comment les parties de ce dépôt s'articulent : qui l'utilise, ce qu'il contien
 * Cinq écrans : résumé, alertes (filtre par niveau), dépôts (classés par risque, recherche par nom), propositions (en attente ou toutes, avec détail) et réglages ; une sixième, les leçons (lecture seule), n’apparaît que si vous l’activez dans les réglages (désactivée par défaut).
 * Connexion et déconnexion quand le moniteur fonctionne en mode équipe ; chaque refus du moniteur a son propre message.
 * Les liens `ghamon://proposal/<id>?hash=<hex>` ouvrent une proposition et préviennent si son contenu a changé depuis la création du lien.
+* Appairage avec un code : le moniteur affiche un code QR et un code à usage unique ; scannez-le, appuyez sur "Ouvrir dans l'application Android" puis sur Appairer, ou collez le lien ou saisissez le code. Le téléphone reçoit un jeton propre que le moniteur peut retirer, donc le long jeton d'accès n'est jamais saisi. Chaque champ de jeton, de mot de passe ou de clé a un œil pour voir la saisie.
+* Mises à jour depuis GitHub : l'écran À propos consulte les versions de ce dépôt (seulement quand vous appuyez sur le bouton, ou au démarrage si vous l'activez), télécharge l'APK signé, vérifie sa somme SHA-256, sa signature par rapport à l'application installée et son numéro de version, puis ouvre le programme d'installation d'Android ; rien n'est installé sans votre confirmation.
+* Un moniteur lent ne laisse pas une page vide : les écrans disent qu'ils attendent et combien de temps au plus, un échec nomme la route et la durée d'attente, un bouton réessaie et la dernière image (conservée chiffrée, interrupteur dans les réglages) s'affiche avec l'heure de sa lecture.
 * Huit langues qui suivent la langue du téléphone : anglais, espagnol, allemand, français, italien, japonais, chinois et portugais du Portugal.
 
 Les captures montrent l’application dans un émulateur, face à un moniteur de démonstration aux données inventées :
@@ -96,6 +99,7 @@ Les captures montrent l’application dans un émulateur, face à un moniteur de
 
 * Lectures : `GET /api/auth/me`, `/api/health`, `/api/alerts`, `/api/team/health`, `/api/ai/actions` et `/api/accounts` (plusieurs comptes seulement).
 * Connexion et déconnexion : `POST /api/auth/login` (`client: "api"`) et `POST /api/auth/logout`.
+* Appairage : `POST /api/pair/redeem` (`code`, `client: "api"`) donne le jeton de l'appareil ; le lien `ghamon://pair?u=<adresse>&c=<code>` remplit l'écran d'appairage.
 * En-têtes : `X-Monitor-Access` avec le jeton d’accès et, en mode équipe, `Authorization: Bearer` avec la session.
 * Lien : `ghamon://proposal/<id>?hash=<64 caractères hexadécimaux>`.
 
@@ -120,7 +124,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-109 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
+153 tests unitaires s’exécutent sur la JVM (`./gradlew testDebugUnitTest`) sans téléphone : le client contre des réponses enregistrées d’un moniteur de démonstration, ses refus, les liens, les réglages et la règle push. Cinq d’entre eux parlent à des moniteurs de démonstration en marche et sont ignorés sauf si la tâche CI "contract" les démarre. 11 tests Python couvrent le dépôt et les contrôles légers de l’application. Rien n’a été exécuté sur un téléphone.
 
 ## 🏗️ Compilation et publication
 

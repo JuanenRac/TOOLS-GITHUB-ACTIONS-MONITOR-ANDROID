@@ -8,8 +8,8 @@ android {
         minSdk = 26
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 5
-        versionName = "0.1.3"
+        versionCode = 6
+        versionName = "0.1.4"
     }
     buildFeatures { compose = true; buildConfig = true }
     // The release is shrunk and obfuscated (R8). Signing is not done here: an APK is signed afterwards with the maintainer's own key, kept outside the repository.

@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.4] - Pairing with a code, an eye on every secret, updates from GitHub and clear waits
+
+This release is preliminary: the app has not been tested on a real phone. It was checked against demo monitors in GitHub Actions and pictured in an emulator.
+
+- **Every token, password and key field has an eye:** the access token, the token of a remote server, the values of its extra headers and the password of a person are typed in one field (`SecretField`) that hides the text by default and shows it with the eye; the keyboard stays the one for passwords. The light check of the app fails when a screen builds a hidden field of its own.
+- **Pairing with a one-use code, no long token to type:** the settings open with a pairing panel. The monitor (network mode, `pairing.enabled`) shows a QR code and a code of twelve letters and digits that works once; scan the QR code with the camera, press the link that opens the app, press Pair, or paste the pairing link or type the code. The monitor answers with a token that belongs to this phone alone and can be taken away alone; it is kept sealed like the access token. Typing the address and the access token stays as the other way, and signing in with a user name and password still follows when the monitor has users.
+- **The refusals of a pairing have their own texts:** a code that ran out or was used, a wrong code, a monitor with no room for more phones, pairing switched off, and a paired phone whose pairing was taken away or ran out (it is told to pair again).
+- **Update from GitHub, only when asked:** the new About screen shows the version and build, the licences, the author and the source, and looks for a newer version in the releases of this repository when the button is pressed (or at start, a switch that is off by default). The file is taken only from the repository and the file name in `app_config.json`, over https from GitHub hosts, with the SHA-256 that GitHub publishes; before the system installer opens, the download must have that checksum, be a package of this app with a higher version code and carry a certificate of the installed app. Nothing is installed without the confirmation of the person in the installer of Android; a download that fails any check is deleted. This updater reads only this app's own repository.
+- **A slow or silent monitor no longer leaves a blank page:** while a screen waits it says so and for how long at most; a failure names the route of the monitor, the way that was used (home or a remote server) and how long the app waited; a button tries again; the home address now retries a read once when the network drops.
+- **The last picture is kept, sealed, for when the monitor does not answer:** the summary, the alerts and the repositories show what was read last, with the time it was read, when the monitor times out or is out of reach (never for a refusal or a certificate problem). A switch in the settings turns it off and a button clears it; signing out, forgetting the token, pairing again and changing the address clear it too.
+- **Connection details in the settings:** the last calls with their route and how long each took, slow ones marked.
+- **A link `ghamon://pair` fills in the pairing:** the pairing page of the monitor offers it; it only fills in the fields and waits for Pair.
+- **More tests:** 153 JVM tests in all; the new ones cover the pairing codes and links, the sealed cache, the timing of calls, the choice of release, the checks on a download and the settings of a paired phone.
+- **The version code is 6:** 0.1.3 was 5.
+
 - **The version code check reads the version name as the build makes it:** it no longer fails on a version name that differs from the source only in a trailing `.0`.
 - **The build checks the version code:** continuous integration and the manual APK build fail when the version of the app changes without a strictly higher `versionCode` than the latest published release, which Android needs to offer an update.
 

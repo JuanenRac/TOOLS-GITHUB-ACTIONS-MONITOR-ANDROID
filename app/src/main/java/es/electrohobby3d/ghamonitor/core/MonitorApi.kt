@@ -1,9 +1,10 @@
 // TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID - the client of the monitor: the routes it really serves, authenticated the way it asks.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 //
-// A monitor that a phone can reach runs in the network mode: EVERY request carries the access token (header X-Monitor-Access). When the monitor also asks people to sign in (the team
-// mode), the session token of a person goes along as "Authorization: Bearer msn_..." (the monitor gives one only while auth.allow_bearer is on). The app only reads, except for signing
-// in and out. The network is behind [Transport], so everything here runs on the JVM. No token is ever written to a log or to an error text; a redirect is never followed.
+// A monitor that a phone can reach runs in the network mode: EVERY request carries the access token (header X-Monitor-Access; a paired phone sends the token of its device the same way).
+// When the monitor also asks people to sign in (the team mode), the session token of a person goes along as "Authorization: Bearer msn_..." (the monitor gives one only while
+// auth.allow_bearer is on). The app only reads, except for signing in and out and for spending a pairing code. The network is behind [Transport], so everything here runs on the JVM.
+// Every call is timed: a failure says which route it was and how long the app waited. No token is ever written to a log or to an error text; a redirect is never followed.
 package es.electrohobby3d.ghamonitor.core
 
 import java.io.IOException
@@ -41,10 +42,28 @@ enum class ErrorKey {
     TLS_PIN,             // the certificate is trusted but is not the pinned one
     BAD_RESPONSE,
     NOT_CONFIGURED,
+    PAIR_CLOSED,         // the pairing code ran out of time or was already used
+    PAIR_WRONG,          // the pairing code is not the open one
+    PAIR_FULL,           // the monitor keeps no more paired devices
+    PAIR_OFF,            // the monitor has pairing switched off, or is not in the network mode
     UNKNOWN,
 }
 
-class ApiException(val key: ErrorKey, val status: Int = 0, val serverCode: String = "", val reason: String = "") : Exception(key.name + (if (reason.isEmpty()) "" else ": $reason"))
+/**
+ * A failure of a call. [path] is the route of the monitor that was asked (without its query) and [elapsedMs] how long the app waited before it gave up or was refused; [routeId] is the
+ * way that was used ("home" or the id of a remote server) once the routes have been tried. None of them holds an address or a token.
+ */
+class ApiException(
+    val key: ErrorKey,
+    val status: Int = 0,
+    val serverCode: String = "",
+    val reason: String = "",
+    val path: String = "",
+    val elapsedMs: Long = 0,
+) : Exception(key.name + (if (reason.isEmpty()) "" else ": $reason")) {
+    @Volatile
+    var routeId: String = ""
+}
 
 class MonitorApi(
     private val baseUrl: String,
@@ -53,11 +72,13 @@ class MonitorApi(
     private val transport: Transport,
     private val config: AppConfig,
     extraHeaders: Map<String, String> = emptyMap(),
+    private val callLog: CallLog? = null,
+    private val nanoTime: () -> Long = System::nanoTime,
 ) {
     private val headers: Map<String, String> = buildMap {
         put("Accept", "application/json")
         putAll(extraHeaders)
-        put("X-Monitor-Access", accessToken)
+        if (accessToken.isNotEmpty()) put("X-Monitor-Access", accessToken)
         if (sessionToken.isNotEmpty()) put("Authorization", "Bearer $sessionToken")
     }
 
@@ -70,6 +91,10 @@ class MonitorApi(
     fun logout() {
         send("POST", config.path("logout"), JSONObject())
     }
+
+    /** Spends a pairing code (already normalised by [PairCode]); the monitor answers with the token of this phone. Sent once, with no token of the monitor. */
+    fun pair(code: String): PairResult =
+        guard { parsePairResult(obj(send("POST", config.path("pair_redeem"), JSONObject().put("code", code).put("client", "api")))) }
 
     fun health(): Health = read("health", emptyList(), Parsers::health)
 
@@ -102,19 +127,33 @@ class MonitorApi(
     private fun send(method: String, pathAndQuery: String, json: JSONObject?): String {
         val sent = LinkedHashMap(headers)
         if (json != null) sent["Content-Type"] = "application/json"
+        val path = pathAndQuery.substringBefore("?")
+        val started = nanoTime()
+        fun elapsed() = (nanoTime() - started) / 1_000_000
+        fun failed(key: ErrorKey, reason: String = ""): ApiException {
+            val ms = elapsed()
+            callLog?.add(CallEntry(path, 0, key, ms))
+            return ApiException(key, reason = reason, path = path, elapsedMs = ms)
+        }
         val result = try {
             transport.send(method, baseUrl + pathAndQuery, sent, json?.toString())
         } catch (e: TlsException) {
-            throw ApiException(if (e.pinMismatch) ErrorKey.TLS_PIN else ErrorKey.TLS_UNTRUSTED)
+            throw failed(if (e.pinMismatch) ErrorKey.TLS_PIN else ErrorKey.TLS_UNTRUSTED)
         } catch (e: SocketTimeoutException) {
-            throw ApiException(ErrorKey.TIMEOUT)
+            throw failed(ErrorKey.TIMEOUT)
         } catch (e: IOException) {
-            throw ApiException(ErrorKey.NETWORK)     // the message of an IO error can name the address: it is not kept
+            throw failed(ErrorKey.NETWORK)     // the message of an IO error can name the address: it is not kept
         } catch (e: IllegalArgumentException) {
-            throw ApiException(ErrorKey.BAD_REQUEST, reason = "a header cannot carry that text")
+            throw failed(ErrorKey.BAD_REQUEST, "a header cannot carry that text")
         }
-        if (result.status in 200..299) return result.body
-        throw errorOf(result)
+        val ms = elapsed()
+        if (result.status in 200..299) {
+            callLog?.add(CallEntry(path, result.status, null, ms))
+            return result.body
+        }
+        val refusal = errorOf(result)
+        callLog?.add(CallEntry(path, result.status, refusal.key, ms))
+        throw ApiException(refusal.key, refusal.status, refusal.serverCode, path = path, elapsedMs = ms)
     }
 
     companion object {
@@ -123,7 +162,7 @@ class MonitorApi(
             return if (parts.isEmpty()) "" else "?" + parts.joinToString("&")
         }
 
-        /** The refusal of the monitor. It answers {"error", "code"} (a stable code), or only {"error": word} from the network guard, or nothing readable. */
+        /** The refusal of the monitor. It answers {"error", "code"} (a stable code), or only {"error": word} from the network guard or the pairing, or nothing readable. */
         fun errorOf(result: HttpResult): ApiException {
             val body = try {
                 JSONObject(result.body)
@@ -146,6 +185,10 @@ class MonitorApi(
             val key = named ?: when {
                 result.status == 401 -> ErrorKey.UNAUTHORIZED
                 result.status == 403 && word == "forbidden" -> ErrorKey.HOST_NOT_ALLOWED
+                result.status == 403 && word == "closed" -> ErrorKey.PAIR_CLOSED
+                result.status == 403 && word == "wrong" -> ErrorKey.PAIR_WRONG
+                result.status == 403 && word == "full" -> ErrorKey.PAIR_FULL
+                result.status in listOf(404, 409) && (word == "off" || word == "not_network") -> ErrorKey.PAIR_OFF
                 result.status == 429 && word == "locked" -> ErrorKey.LOCKED
                 result.status == 400 -> ErrorKey.BAD_REQUEST
                 result.status == 403 -> ErrorKey.FORBIDDEN

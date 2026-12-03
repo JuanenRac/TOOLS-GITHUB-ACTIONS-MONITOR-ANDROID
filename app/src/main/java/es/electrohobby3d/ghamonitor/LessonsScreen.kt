@@ -23,7 +23,8 @@ fun LessonsScreen(ui: UiState, model: MonitorViewModel) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             ScreenTitle(stringResource(R.string.tab_lessons), stringResource(R.string.lessons_subtitle))
-            ErrorLine(ui.error)
+            ErrorLine(ui, model)
+            WaitingLine(ui, ui.lessons == null)
             if (list != null && !list.enabled) Text(stringResource(R.string.lessons_off), modifier = Modifier.padding(vertical = 8.dp))
             if (list != null && list.enabled) {
                 Text(stringResource(R.string.lessons_apply_now), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))

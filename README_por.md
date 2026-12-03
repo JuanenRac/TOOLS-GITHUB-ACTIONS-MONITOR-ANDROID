@@ -12,8 +12,8 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.1.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,9 +29,9 @@
 
 | | |
 |---|---|
-| Versão | `0.1.3` |
+| Versão | `0.1.4` |
 | Maturidade | Estrutura inicial |
-| Testes | 75 |
+| Testes | 153 |
 | Tecnologias | Kotlin, Jetpack Compose (Android 8.0+) |
 | Em hardware real | Não testada num telemóvel real (preliminar) |
 
@@ -46,7 +46,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens, as verificações leves da aplicação (oito idiomas, recursos, segredos) e os respetivos testes correm no CI. |
-| Regras e cliente do monitor | 🟡 | Estão escritos 109 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
+| Regras e cliente do monitor | 🟡 | Estão escritos 153 testes unitários na JVM, entre eles o cliente contra respostas gravadas de um monitor de demonstração; a CI executa-os com o Gradle, verifica quantos correram e corre o cliente contra monitores de demonstração em execução. |
 | Ecrãs e Keystore | 🟠 | Fotografados num emulador contra um monitor de demonstração; nunca executados num telemóvel. |
 | Notificações push | 🔴 | O monitor não tem serviço push: a aplicação não oferece interruptor nem pede permissão. |
 | Rotas do monitor | 🟡 | Verificadas contra o monitor de demonstração do commit fixado em `.github/workflows/ci.yml`; não contra um monitor em uso diário. |
@@ -77,6 +77,9 @@ Como as partes deste repositório se encaixam: quem o usa, o que contém e de qu
 * Cinco ecrãs: resumo, alertas (filtro por nível), repositórios (ordenados por risco, pesquisa por nome), propostas (pendentes ou todas, com detalhe) e definições; um sexto, as lições (só leitura), só aparece se o ligar nas definições (desligado por predefinição).
 * Iniciar e terminar sessão quando o monitor trabalha em modo de equipa; cada recusa do monitor tem a sua própria mensagem.
 * As ligações `ghamon://proposal/<id>?hash=<hex>` abrem uma proposta e avisam se o conteúdo mudou desde que a ligação foi criada.
+* Emparelhamento com um código: o monitor mostra um código QR e um código que serve uma só vez; leia-o, toque em "Abrir na aplicação Android" e em Emparelhar, ou cole a ligação ou escreva o código. O telemóvel recebe um token próprio que o monitor pode retirar, pelo que o token de acesso comprido nunca se escreve. Todo o campo de token, palavra-passe ou chave tem um olho para ver o que foi escrito.
+* Atualizações a partir do GitHub: o ecrã Acerca de consulta as versões deste repositório (só quando carrega no botão, ou ao abrir se o ativar), transfere o APK assinado, verifica a sua soma SHA-256, a sua assinatura face à aplicação instalada e o seu número de versão, e abre o instalador do Android; nada é instalado sem a sua confirmação.
+* Um monitor lento não deixa uma página em branco: os ecrãs dizem que estão à espera e por quanto tempo, no máximo, uma falha indica a rota e quanto a aplicação esperou, um botão tenta de novo e a última imagem (guardada cifrada, interruptor nas definições) é mostrada com a hora a que foi lida.
 * Oito idiomas que seguem o idioma do telemóvel: inglês, espanhol, alemão, francês, italiano, japonês, chinês e português europeu.
 
 As imagens mostram a aplicação num emulador, contra um monitor de demonstração com dados inventados:
@@ -96,6 +99,7 @@ As imagens mostram a aplicação num emulador, contra um monitor de demonstraç�
 
 * Leituras: `GET /api/auth/me`, `/api/health`, `/api/alerts`, `/api/team/health`, `/api/ai/actions` e `/api/accounts` (apenas com várias contas).
 * Iniciar e terminar sessão: `POST /api/auth/login` (`client: "api"`) e `POST /api/auth/logout`.
+* Emparelhamento: `POST /api/pair/redeem` (`code`, `client: "api"`) dá o token do dispositivo; a ligação `ghamon://pair?u=<endereço>&c=<código>` preenche o ecrã de emparelhamento.
 * Cabeçalhos: `X-Monitor-Access` com o token de acesso e, em modo de equipa, `Authorization: Bearer` com a sessão.
 * Ligação: `ghamon://proposal/<id>?hash=<64 caracteres hexadecimais>`.
 
@@ -120,7 +124,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-109 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
+153 testes unitários correm na JVM (`./gradlew testDebugUnitTest`) sem telemóvel: o cliente contra respostas gravadas de um monitor de demonstração, as suas recusas, as ligações, as definições e a regra de push. Cinco deles falam com monitores de demonstração em execução e são ignorados se o trabalho de CI "contract" não os arrancar. 11 testes em Python cobrem o repositório e as verificações leves da aplicação. Nada aqui correu num telemóvel.
 
 ## 🏗️ Compilação e publicação
 

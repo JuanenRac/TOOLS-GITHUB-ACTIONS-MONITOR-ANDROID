@@ -10,6 +10,7 @@ import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.NotifyChannel
 import es.electrohobby3d.ghamonitor.core.ProfileKind
 import es.electrohobby3d.ghamonitor.core.ProfileProblem
+import es.electrohobby3d.ghamonitor.core.UpdateProblem
 import es.electrohobby3d.ghamonitor.core.UrlProblem
 import es.electrohobby3d.ghamonitor.core.severityOf
 
@@ -34,7 +35,27 @@ fun ErrorKey.res(): Int = when (this) {
     ErrorKey.TLS_PIN -> R.string.err_tls_pin
     ErrorKey.BAD_RESPONSE -> R.string.err_bad_response
     ErrorKey.NOT_CONFIGURED -> R.string.err_not_configured
+    ErrorKey.PAIR_CLOSED -> R.string.err_pair_closed
+    ErrorKey.PAIR_WRONG -> R.string.err_pair_wrong
+    ErrorKey.PAIR_FULL -> R.string.err_pair_full
+    ErrorKey.PAIR_OFF -> R.string.err_pair_off
     ErrorKey.UNKNOWN -> R.string.err_unknown
+}
+
+/** Why an update could not be checked, downloaded or installed, grouped by what the person can do about it. */
+@StringRes
+fun UpdateProblem.res(): Int = when (this) {
+    UpdateProblem.NETWORK -> R.string.update_err_network
+    UpdateProblem.TIMEOUT -> R.string.update_err_timeout
+    UpdateProblem.HTTP, UpdateProblem.NO_RELEASE, UpdateProblem.BAD_METADATA -> R.string.update_err_feed
+    UpdateProblem.NO_ASSET, UpdateProblem.NO_DIGEST, UpdateProblem.BAD_URL -> R.string.update_err_asset
+    UpdateProblem.TOO_LARGE, UpdateProblem.INCOMPLETE -> R.string.update_err_size
+    UpdateProblem.HASH_MISMATCH -> R.string.update_err_hash
+    UpdateProblem.NOT_AN_APK, UpdateProblem.WRONG_PACKAGE -> R.string.update_err_package
+    UpdateProblem.NOT_NEWER -> R.string.update_err_not_newer
+    UpdateProblem.SIGNER_MISMATCH -> R.string.update_err_signer
+    UpdateProblem.SIGNER_UNKNOWN -> R.string.update_err_signer_unknown
+    UpdateProblem.STORAGE, UpdateProblem.CACHE_GONE -> R.string.update_err_storage
 }
 
 @StringRes

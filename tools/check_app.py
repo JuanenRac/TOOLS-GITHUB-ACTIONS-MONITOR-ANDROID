@@ -9,6 +9,7 @@
   strings      the eight language folders (en, es, de, fr, it, ja, zh, pt) hold exactly the same keys, with the same %n$s placeholders, and every string is well-formed XML
   resources    every R.string.<name> the Kotlin code uses exists, and every string is used somewhere
   config       app/src/main/assets/app_config.json has every endpoint the code calls, under /api/, and the push, lessons, remote access and relay defaults are the conservative ones (off; push critical only)
+  eye          every token, password or key is typed in SecretField (it has the eye); no screen builds a hidden field of its own
   secrets      no Firebase config, keystore or key file is in the tree, and no file under app/ carries a token-looking value
   manifest     the version in the manifest, in VERSION and in app/build.gradle.kts is the same
 
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "app" / "src" / "main" / "res"
 KOTLIN = ROOT / "app" / "src" / "main" / "java"
 LANG_FOLDERS = ("values", "values-es", "values-de", "values-fr", "values-it", "values-ja", "values-zh", "values-pt")
-REQUIRED_ENDPOINTS = ("auth_me", "login", "logout", "health", "accounts", "alerts", "team_health", "proposals", "lessons")
+REQUIRED_ENDPOINTS = ("auth_me", "login", "logout", "health", "accounts", "alerts", "team_health", "proposals", "lessons", "pair_redeem")
 PLACEHOLDER = re.compile(r"%(\d+)\$[sd]")
 FORBIDDEN_NAMES = ("google-services.json", "GoogleService-Info.plist")
 FORBIDDEN_SUFFIXES = (".jks", ".keystore", ".p12", ".pem", ".key")
@@ -103,6 +104,13 @@ def check_config(problems: list[str]) -> None:
         problems.append("config: remote.enabled_by_default must be false")
     if remote.get("relay_enabled_by_default") is not False:
         problems.append("config: remote.relay_enabled_by_default must be false")
+    update = config.get("update", {})
+    if update.get("check_on_start_default") is not False:
+        problems.append("config: update.check_on_start_default must be false (nothing is asked of GitHub until the person says so)")
+    if not str(update.get("repository", "")).startswith("JuanenRac/TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID"):
+        problems.append("config: update.repository must be the repository of this app")
+    if any(not str(host).endswith(("github.com", "githubusercontent.com")) for host in update.get("allowed_hosts", [])):
+        problems.append("config: update.allowed_hosts must be hosts of GitHub only")
 
 
 def check_secrets(problems: list[str]) -> None:
@@ -117,6 +125,16 @@ def check_secrets(problems: list[str]) -> None:
             if path.is_file() and "build" not in path.parts and path.suffix in (".kt", ".xml", ".json", ".kts", ".md", ".pro"):
                 if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
                     problems.append(f"secrets: {path.relative_to(ROOT).as_posix()} looks like it holds a key or token")
+
+
+def check_secret_fields(problems: list[str]) -> None:
+    """Every token, password or key is typed in SecretField (hidden, with the eye to see it): no other file may build a hidden field of its own."""
+    for path in KOTLIN.rglob("*.kt"):
+        if path.name != "SecretField.kt" and "PasswordVisualTransformation" in path.read_text(encoding="utf-8"):
+            problems.append(f"eye: {path.name} builds a hidden field itself; use SecretField so it has the eye")
+    field = KOTLIN / "es" / "electrohobby3d" / "ghamonitor" / "SecretField.kt"
+    if not field.is_file() or "Icons.Filled.Visibility" not in field.read_text(encoding="utf-8"):
+        problems.append("eye: SecretField.kt is missing or has no eye")
 
 
 def check_version(problems: list[str]) -> None:
@@ -155,6 +173,7 @@ def main(argv: list[str]) -> int:
     check_resources(problems, names)
     check_config(problems)
     check_secrets(problems)
+    check_secret_fields(problems)
     check_version(problems)
     for line in problems:
         print("  FAIL", line)

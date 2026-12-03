@@ -12,8 +12,8 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-75-2EA043.svg" alt="Tests">
-  <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Version-0.1.4-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -29,9 +29,9 @@
 
 | | |
 |---|---|
-| Version | `0.1.3` |
+| Version | `0.1.4` |
 | Reifegrad | Gerüst |
-| Tests | 75 |
+| Tests | 153 |
 | Technologie-Stack | Kotlin, Jetpack Compose (Android 8.0+) |
 | Auf echter Hardware | Nicht auf einem echten Telefon getestet (vorläufig) |
 
@@ -46,7 +46,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Bildprüfung, die leichten Prüfungen der App (acht Sprachen, Ressourcen, Geheimnisse) und ihre Tests laufen im CI. |
-| Regeln und Monitor-Client | 🟡 | 109 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
+| Regeln und Monitor-Client | 🟡 | 153 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
 | Ansichten und Keystore | 🟠 | In einem Emulator gegen einen Demo-Monitor fotografiert; nie auf einem Telefon ausgeführt. |
 | Push-Benachrichtigungen | 🔴 | Der Monitor hat keinen Push-Dienst: Die App bietet keinen Schalter und fragt keine Berechtigung ab. |
 | Routen des Monitors | 🟡 | Gegen den Demo-Monitor des in `.github/workflows/ci.yml` festgelegten Commits geprüft; nicht gegen einen Monitor im Alltag. |
@@ -77,6 +77,9 @@ Wie die Teile dieses Repositorys zusammenpassen: wer es nutzt, was es enthält u
 * Fünf Ansichten: Übersicht, Warnungen (Filter nach Stufe), Repositories (nach Risiko sortiert, Suche nach Namen), Vorschläge (offene oder alle, mit Details) und Einstellungen; eine sechste, Lektionen (nur lesen), erscheint nur, wenn Sie sie in den Einstellungen einschalten (standardmäßig aus).
 * An- und Abmelden, wenn der Monitor im Teammodus arbeitet; jede Ablehnung des Monitors hat ihre eigene Meldung.
 * Links `ghamon://proposal/<id>?hash=<hex>` öffnen einen Vorschlag und warnen, wenn sich sein Inhalt seit dem Erstellen des Links geändert hat.
+* Koppeln mit einem Code: Der Monitor zeigt einen QR-Code und einen Code, der nur einmal gilt; scannen Sie ihn, tippen Sie auf "In der Android-App öffnen" und auf Koppeln, oder fügen Sie den Link ein oder geben Sie den Code ein. Das Telefon erhält ein eigenes Token, das der Monitor entziehen kann; das lange Zugriffstoken muss nie getippt werden. Jedes Feld für Token, Passwort und Schlüssel hat ein Auge, um die Eingabe zu sehen.
+* Updates von GitHub: Der Bildschirm Info schaut in die Versionen dieses Repositorys (nur auf Knopfdruck oder beim Start, wenn Sie das einschalten), lädt die signierte APK herunter, prüft ihre SHA-256-Summe, ihre Signatur gegen die installierte App und ihre Versionsnummer und öffnet das Installationsprogramm von Android; ohne Ihre Bestätigung wird nichts installiert.
+* Ein langsamer Monitor hinterlässt keine leere Seite: Die Bildschirme sagen, dass sie warten und höchstens wie lange, ein Fehler nennt die Route und die Wartezeit, eine Schaltfläche versucht es erneut, und das letzte Bild (verschlüsselt aufbewahrt, Schalter in den Einstellungen) wird mit der Zeit seiner Aufnahme gezeigt.
 * Acht Sprachen, die der Sprache des Telefons folgen: Englisch, Spanisch, Deutsch, Französisch, Italienisch, Japanisch, Chinesisch und europäisches Portugiesisch.
 
 Die Bilder zeigen die App in einem Emulator gegen einen Demo-Monitor mit erfundenen Daten:
@@ -96,6 +99,7 @@ Die Bilder zeigen die App in einem Emulator gegen einen Demo-Monitor mit erfunde
 
 * Lesend: `GET /api/auth/me`, `/api/health`, `/api/alerts`, `/api/team/health`, `/api/ai/actions` und `/api/accounts` (nur bei mehreren Konten).
 * An- und Abmelden: `POST /api/auth/login` (`client: "api"`) und `POST /api/auth/logout`.
+* Kopplung: `POST /api/pair/redeem` (`code`, `client: "api"`) liefert das Token des Geräts; der Link `ghamon://pair?u=<Adresse>&c=<Code>` füllt den Kopplungsbildschirm aus.
 * Kopfzeilen: `X-Monitor-Access` mit dem Zugriffstoken und im Teammodus `Authorization: Bearer` mit der Sitzung.
 * Link: `ghamon://proposal/<id>?hash=<64 Hexadezimalzeichen>`.
 
@@ -120,7 +124,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-109 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 11 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
+153 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 11 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
 
 ## 🏗️ Build und Veröffentlichung
 
