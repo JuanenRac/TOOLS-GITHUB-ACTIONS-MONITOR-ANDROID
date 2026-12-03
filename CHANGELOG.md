@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The build checks the version code:** continuous integration and the manual APK build fail when the version of the app changes without a strictly higher `versionCode` than the latest published release, which Android needs to offer an update.
+
 ## [0.1.3] - Remote access, strict secure connections and alerts without a connection
 
 This release is preliminary: the app has not been tested on a real phone. It was checked against demo monitors in GitHub Actions.
