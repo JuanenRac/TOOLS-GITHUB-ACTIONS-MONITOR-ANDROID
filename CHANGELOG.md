@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the weekly CodeQL run is removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it. The light check of the app fails when a workflow brings a schedule back.
+
 ## [0.1.4] - Pairing with a code, an eye on every secret, updates from GitHub and clear waits
 
 This release is preliminary: the app has not been tested on a real phone. It was checked against demo monitors in GitHub Actions and pictured in an emulator.

@@ -127,6 +127,13 @@ def check_secrets(problems: list[str]) -> None:
                     problems.append(f"secrets: {path.relative_to(ROOT).as_posix()} looks like it holds a key or token")
 
 
+def check_timers(problems: list[str], folder: Path | None = None) -> None:
+    """No workflow runs on a timer: GitHub Actions only works on this software when it changes or when a person starts it."""
+    for path in sorted((folder or ROOT / ".github" / "workflows").glob("*.y*ml")):
+        if re.search(r"^\s*schedule\s*:", path.read_text(encoding="utf-8", errors="replace"), re.M):
+            problems.append(f"timers: {path.name} runs on a schedule")
+
+
 def check_secret_fields(problems: list[str]) -> None:
     """Every token, password or key is typed in SecretField (hidden, with the eye to see it): no other file may build a hidden field of its own."""
     for path in KOTLIN.rglob("*.kt"):
@@ -173,6 +180,7 @@ def main(argv: list[str]) -> int:
     check_resources(problems, names)
     check_config(problems)
     check_secrets(problems)
+    check_timers(problems)
     check_secret_fields(problems)
     check_version(problems)
     for line in problems:

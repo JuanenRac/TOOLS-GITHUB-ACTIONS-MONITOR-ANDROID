@@ -74,6 +74,18 @@ class CheckAppTests(unittest.TestCase):
         check_app.check_config(problems)
         self.assertEqual(problems, [])
 
+    def test_a_workflow_on_a_timer_is_reported_and_the_tree_has_none(self) -> None:
+        import tempfile
+
+        problems: list[str] = []
+        check_app.check_timers(problems)
+        self.assertEqual(problems, [])
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "a.yml").write_text("on:\n  schedule:\n    - cron: '5 6 * * 1'\n", encoding="utf-8")
+            (Path(folder) / "b.yml").write_text("on:\n  push:\n    branches: [main]\n", encoding="utf-8")
+            check_app.check_timers(problems, Path(folder))
+        self.assertEqual(problems, ["timers: a.yml runs on a schedule"])
+
 
 if __name__ == "__main__":
     unittest.main()
