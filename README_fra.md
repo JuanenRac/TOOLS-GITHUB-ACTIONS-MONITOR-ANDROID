@@ -23,7 +23,7 @@
 
 ---
 
-> **État de la sûreté et de la sécurité :** cette application lit un moniteur ; hormis la connexion et la déconnexion elle ne change rien, et les propositions ne sont approuvées ou refusées que sur l’ordinateur du moniteur. Ce n’est pas un système de sûreté d’une machine.
+> **État de la sûreté et de la sécurité :** cette application lit un moniteur ; hormis l’appairage, la connexion et la déconnexion elle ne change rien, et les propositions ne sont approuvées ou refusées que sur l’ordinateur du moniteur. Ce n’est pas un système de sûreté d’une machine.
 
 ## 📋 En un coup d'œil
 
@@ -107,11 +107,11 @@ Les captures montrent l’application dans un émulateur, face à un moniteur de
 
 Toutes les valeurs réglables sont dans `app/src/main/assets/app_config.json` : les chemins, les délais, la limite de taille, la règle push et le schéma du lien. L’adresse du moniteur, son jeton d’accès et votre utilisateur sont saisis dans les réglages et conservés sur le téléphone.
 
-Le moniteur doit avoir `listen.network` activé ; un nom (et non une adresse) utilisé pour le joindre va dans `listen.allowed_hosts` ; placez le jeton d’accès dans `MONITOR_ACCESS_TOKEN` pour qu’il ne change pas à chaque démarrage ; avec des utilisateurs (mode équipe), activez aussi `auth.allow_bearer`.
+Le moniteur doit avoir `listen.network` activé ; un nom (et non une adresse) utilisé pour le joindre va dans `listen.allowed_hosts` ; placez le jeton d’accès dans `MONITOR_ACCESS_TOKEN` pour qu’il ne change pas à chaque démarrage ; avec des utilisateurs (mode équipe), activez aussi `auth.allow_bearer`. Pour appairer avec un code, activez `pairing.enabled` sur le moniteur.
 
 ## 🚀 Démarrage rapide
 
-Pour compiler, il faut le JDK 21 et le SDK Android (Android Studio apporte les deux) ; les contrôles légers n'exigent que Python 3.10 ou plus récent. Ouvrez l'application, allez dans Réglages, saisissez l'adresse de votre moniteur et son jeton, puis enregistrez.
+Pour compiler, il faut le JDK 21 et le SDK Android (Android Studio apporte les deux) ; les contrôles légers n'exigent que Python 3.10 ou plus récent. Ouvrez l'application, allez dans Réglages, appairez avec le code affiché par le moniteur (ou saisissez son adresse et son jeton, puis enregistrez).
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
@@ -181,11 +181,11 @@ MONITOR-ANDROID/
 * Version préliminaire : l’application n’a pas été exécutée sur un téléphone.
 * L’édition Lite du moniteur n’a ni alertes, ni dépôts, ni propositions ; l’application ne peut que le dire.
 * Aucun service push : le moniteur n’envoie pas encore de messages push.
-* L’appairage par le code QR du moniteur n’est pas pris en charge ; le jeton d’accès se saisit.
+* L’application n’a pas de lecteur de QR propre : l’appareil photo du téléphone lit le code QR du moniteur et sa page ouvre l’application ; on peut aussi saisir ou coller le code ou le lien. L’appairage n’a pas été essayé sur un vrai téléphone.
 
 **Ensuite**
 
-* L’essayer sur un téléphone face à un vrai moniteur, puis l’appairage par code QR, et le push quand le moniteur le proposera.
+* L’essayer sur un téléphone face à un vrai moniteur, appairage compris, et le push quand le moniteur le proposera.
 
 ## 🌍 Langues
 

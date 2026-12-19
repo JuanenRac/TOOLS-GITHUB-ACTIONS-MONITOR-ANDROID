@@ -23,7 +23,7 @@
 
 ---
 
-> **Stand von Sicherheit und IT-Sicherheit:** diese App liest einen Monitor; außer An- und Abmelden ändert sie nichts, und Vorschläge werden nur auf dem Rechner des Monitors angenommen oder abgelehnt. Sie ist kein Sicherheitssystem (Safety) für irgendeine Maschine.
+> **Stand von Sicherheit und IT-Sicherheit:** diese App liest einen Monitor; außer Koppeln sowie An- und Abmelden ändert sie nichts, und Vorschläge werden nur auf dem Rechner des Monitors angenommen oder abgelehnt. Sie ist kein Sicherheitssystem (Safety) für irgendeine Maschine.
 
 ## 📋 Auf einen Blick
 
@@ -107,11 +107,11 @@ Die Bilder zeigen die App in einem Emulator gegen einen Demo-Monitor mit erfunde
 
 Alle einstellbaren Werte stehen in `app/src/main/assets/app_config.json`: die Pfade, die Zeitlimits, die Größenbegrenzung, die Push-Regel und das Link-Schema. Adresse, Zugriffstoken und Benutzer geben Sie in den Einstellungen der App ein; sie bleiben auf dem Telefon.
 
-Am Monitor muss `listen.network` eingeschaltet sein; ein Name (keine Adresse), unter dem er erreicht wird, gehört in `listen.allowed_hosts`; setzen Sie das Zugriffstoken in `MONITOR_ACCESS_TOKEN`, damit es nicht bei jedem Start wechselt; mit Benutzern (Teammodus) schalten Sie auch `auth.allow_bearer` ein.
+Am Monitor muss `listen.network` eingeschaltet sein; ein Name (keine Adresse), unter dem er erreicht wird, gehört in `listen.allowed_hosts`; setzen Sie das Zugriffstoken in `MONITOR_ACCESS_TOKEN`, damit es nicht bei jedem Start wechselt; mit Benutzern (Teammodus) schalten Sie auch `auth.allow_bearer` ein. Zum Koppeln mit einem Code schalten Sie am Monitor `pairing.enabled` ein.
 
 ## 🚀 Schnellstart
 
-Zum Bauen brauchst du JDK 21 und das Android SDK (Android Studio bringt beides mit); die leichten Prüfungen brauchen nur Python 3.10 oder neuer. Öffne die App, gehe zu Einstellungen, gib die Adresse deines Monitors und seinen Token ein und speichere.
+Zum Bauen brauchst du JDK 21 und das Android SDK (Android Studio bringt beides mit); die leichten Prüfungen brauchen nur Python 3.10 oder neuer. Öffne die App, gehe zu Einstellungen, kopple mit dem Code, den der Monitor anzeigt (oder gib seine Adresse und seinen Token ein und speichere).
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
@@ -181,11 +181,11 @@ MONITOR-ANDROID/
 * Vorabversion: Die App lief noch auf keinem Telefon.
 * Die Lite-Ausgabe des Monitors hat keine Warnungen, Repositories oder Vorschläge; die App kann das nur sagen.
 * Kein Push-Dienst: Der Monitor sendet noch keine Push-Nachrichten.
-* Das Koppeln über den QR-Code des Monitors wird nicht unterstützt; das Zugriffstoken wird eingetippt.
+* Die App hat keinen eigenen QR-Scanner: Die Kamera des Telefons liest den QR-Code des Monitors, und dessen Seite öffnet die App; der Code oder der Link lässt sich auch eintippen oder einfügen. Das Koppeln wurde nicht auf einem echten Telefon erprobt.
 
 **Als Nächstes**
 
-* Auf einem Telefon gegen einen echten Monitor erproben, danach Koppeln per QR-Code und Push, sobald der Monitor es anbietet.
+* Auf einem Telefon gegen einen echten Monitor erproben, Koppeln eingeschlossen, und Push, sobald der Monitor es anbietet.
 
 ## 🌍 Sprachen
 
