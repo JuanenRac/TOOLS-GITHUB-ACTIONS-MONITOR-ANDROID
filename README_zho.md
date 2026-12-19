@@ -23,7 +23,7 @@
 
 ---
 
-> **安全（safety）与信息安全现状：** 本应用只读取监视器；除登录和退出外不做任何更改，提案只能在监视器所在的计算机上批准或拒绝。它不是任何机器的安全系统。
+> **安全（safety）与信息安全现状：** 本应用只读取监视器；除配对、登录和退出外不做任何更改，提案只能在监视器所在的计算机上批准或拒绝。它不是任何机器的安全系统。
 
 ## 📋 速览
 
@@ -107,11 +107,11 @@ TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID 是 GitHub Actions Monitor（TOOLS-GITHUB-A
 
 所有可调值都在 `app/src/main/assets/app_config.json` 中：路径、超时、大小上限、推送规则和链接方案。监视器地址、访问令牌和用户在应用设置中输入并保存在手机上。
 
-监视器需要开启 `listen.network`；用于访问它的名称（非地址）需加入 `listen.allowed_hosts`；将访问令牌设置到 `MONITOR_ACCESS_TOKEN`，避免每次启动都变化；启用用户（团队模式）时还需开启 `auth.allow_bearer`。
+监视器需要开启 `listen.network`；用于访问它的名称（非地址）需加入 `listen.allowed_hosts`；将访问令牌设置到 `MONITOR_ACCESS_TOKEN`，避免每次启动都变化；启用用户（团队模式）时还需开启 `auth.allow_bearer`。要用配对码配对，请在监视器上开启 `pairing.enabled`。
 
 ## 🚀 快速开始
 
-构建需要 JDK 21 和 Android SDK（Android Studio 两者都带）；轻量检查只需要 Python 3.10 或更高版本。打开应用，进入设置，输入监控器的地址和令牌并保存。
+构建需要 JDK 21 和 Android SDK（Android Studio 两者都带）；轻量检查只需要 Python 3.10 或更高版本。打开应用，进入设置，用监控器显示的配对码配对（或输入其地址和令牌并保存）。
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
@@ -181,11 +181,11 @@ MONITOR-ANDROID/
 * 预览版：应用尚未在手机上运行。
 * 监视器的 Lite 版没有告警、仓库和提案，应用只能如实告知。
 * 没有推送服务：监视器尚不发送推送消息。
-* 不支持用监视器的二维码配对；访问令牌需手动输入。
+* 应用本身没有二维码扫描器：由手机相机读取监视器的二维码，其页面再打开应用；也可以手动输入或粘贴配对码或链接。配对尚未在真实手机上试过。
 
 **下一步**
 
-* 在手机上连接真实监视器试用，然后支持二维码配对，监视器提供推送后再接入推送。
+* 在手机上连接真实监视器试用（包括配对），监视器提供推送后再接入推送。
 
 ## 🌍 语言
 

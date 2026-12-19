@@ -23,7 +23,7 @@
 
 ---
 
-> **Stato di sicurezza funzionale e informatica:** questa app legge un monitor; a parte accedere e uscire non cambia nulla, e le proposte si approvano o rifiutano solo sul computer del monitor. Non è un sistema di sicurezza (safety) di alcuna macchina.
+> **Stato di sicurezza funzionale e informatica:** questa app legge un monitor; a parte l’abbinamento, l’accesso e l’uscita non cambia nulla, e le proposte si approvano o rifiutano solo sul computer del monitor. Non è un sistema di sicurezza (safety) di alcuna macchina.
 
 ## 📋 In breve
 
@@ -107,11 +107,11 @@ Le immagini mostrano l’app in un emulatore, contro un monitor dimostrativo con
 
 Ogni valore regolabile è in `app/src/main/assets/app_config.json`: i percorsi, i tempi, il limite di dimensione, la regola push e lo schema del link. L’indirizzo del monitor, il token di accesso e l’utente si digitano nelle impostazioni e restano sul telefono.
 
-Sul monitor serve `listen.network` attivo; un nome (non un indirizzo) usato per raggiungerlo va in `listen.allowed_hosts`; impostate il token di accesso in `MONITOR_ACCESS_TOKEN` perché non cambi a ogni avvio; con gli utenti (modalità team) attivate anche `auth.allow_bearer`.
+Sul monitor serve `listen.network` attivo; un nome (non un indirizzo) usato per raggiungerlo va in `listen.allowed_hosts`; impostate il token di accesso in `MONITOR_ACCESS_TOKEN` perché non cambi a ogni avvio; con gli utenti (modalità team) attivate anche `auth.allow_bearer`. Per abbinare con un codice, attivate `pairing.enabled` sul monitor.
 
 ## 🚀 Avvio rapido
 
-Per compilare servono JDK 21 e l'SDK di Android (Android Studio porta entrambi); i controlli leggeri richiedono solo Python 3.10 o successivo. Apri l'app, vai in Impostazioni, digita l'indirizzo del tuo monitor e il suo token e salva.
+Per compilare servono JDK 21 e l'SDK di Android (Android Studio porta entrambi); i controlli leggeri richiedono solo Python 3.10 o successivo. Apri l'app, vai in Impostazioni, abbina con il codice mostrato dal monitor (oppure digita il suo indirizzo e il suo token e salva).
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
@@ -181,11 +181,11 @@ MONITOR-ANDROID/
 * Versione preliminare: l’app non è stata eseguita su un telefono.
 * L’edizione Lite del monitor non ha avvisi, repository né proposte; l’app può solo dirlo.
 * Nessun servizio push: il monitor non invia ancora messaggi push.
-* L’abbinamento con il codice QR del monitor non è supportato; il token di accesso si digita.
+* L’app non ha un lettore QR proprio: la fotocamera del telefono legge il codice QR del monitor e la sua pagina apre l’app; il codice o il link si possono anche scrivere o incollare. L’abbinamento non è stato provato su un telefono reale.
 
 **Prossimi passi**
 
-* Provarla su un telefono con un monitor reale, poi l’abbinamento con QR, e il push quando il monitor lo offrirà.
+* Provarla su un telefono con un monitor reale, abbinamento compreso, e il push quando il monitor lo offrirà.
 
 ## 🌍 Lingue
 

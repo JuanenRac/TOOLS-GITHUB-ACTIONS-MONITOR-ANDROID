@@ -23,7 +23,7 @@
 
 ---
 
-> **Estado de segurança (safety) e de segurança informática:** esta aplicação lê um monitor; além de iniciar e terminar sessão não altera nada, e as propostas só são aprovadas ou rejeitadas no computador do monitor. Não é um sistema de segurança (safety) de nenhuma máquina.
+> **Estado de segurança (safety) e de segurança informática:** esta aplicação lê um monitor; além de emparelhar e de iniciar e terminar sessão não altera nada, e as propostas só são aprovadas ou rejeitadas no computador do monitor. Não é um sistema de segurança (safety) de nenhuma máquina.
 
 ## 📋 Num relance
 
@@ -107,11 +107,11 @@ As imagens mostram a aplicação num emulador, contra um monitor de demonstraç�
 
 Todos os valores ajustáveis estão em `app/src/main/assets/app_config.json`: os caminhos, os tempos limite, o limite de tamanho, a regra de push e o esquema da ligação. O endereço do monitor, o token de acesso e o utilizador são escritos nas definições da aplicação e ficam no telemóvel.
 
-O monitor precisa de `listen.network` ligado; um nome (não um endereço) usado para lá chegar vai para `listen.allowed_hosts`; defina o token de acesso em `MONITOR_ACCESS_TOKEN` para não mudar em cada arranque; com utilizadores (modo de equipa) ligue também `auth.allow_bearer`.
+O monitor precisa de `listen.network` ligado; um nome (não um endereço) usado para lá chegar vai para `listen.allowed_hosts`; defina o token de acesso em `MONITOR_ACCESS_TOKEN` para não mudar em cada arranque; com utilizadores (modo de equipa) ligue também `auth.allow_bearer`. Para emparelhar com um código, ligue `pairing.enabled` no monitor.
 
 ## 🚀 Início rápido
 
-Para compilar precisa do JDK 21 e do SDK do Android (o Android Studio traz ambos); as verificações leves só precisam do Python 3.10 ou posterior. Abra a aplicação, vá a Definições, escreva o endereço do seu monitor e o respetivo token e guarde.
+Para compilar precisa do JDK 21 e do SDK do Android (o Android Studio traz ambos); as verificações leves só precisam do Python 3.10 ou posterior. Abra a aplicação, vá a Definições, emparelhe com o código que o monitor mostra (ou escreva o endereço e o respetivo token e guarde).
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
@@ -181,11 +181,11 @@ MONITOR-ANDROID/
 * Versão preliminar: a aplicação não correu num telemóvel.
 * A edição Lite do monitor não tem alertas, repositórios nem propostas; a aplicação só o pode dizer.
 * Não há serviço push: o monitor ainda não envia mensagens push.
-* O emparelhamento com o código QR do monitor não é suportado; o token de acesso é escrito.
+* A aplicação não tem leitor de QR próprio: a câmara do telemóvel lê o código QR do monitor e a página dele abre a aplicação; o código ou a ligação também se podem escrever ou colar. O emparelhamento não foi experimentado num telemóvel real.
 
 **A seguir**
 
-* Experimentar num telemóvel contra um monitor real, depois o emparelhamento por QR, e push quando o monitor o oferecer.
+* Experimentar num telemóvel contra um monitor real, emparelhamento incluído, e push quando o monitor o oferecer.
 
 ## 🌍 Idiomas
 

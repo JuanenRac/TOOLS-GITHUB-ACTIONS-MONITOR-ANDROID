@@ -23,7 +23,7 @@
 
 ---
 
-> **Safety and security status:** this app reads a monitor; apart from signing in and out it changes nothing, and proposals are approved or rejected only on the computer of the monitor. It is not a safety system for any machine.
+> **Safety and security status:** this app reads a monitor; apart from pairing and signing in and out it changes nothing, and proposals are approved or rejected only on the computer of the monitor. It is not a safety system for any machine.
 
 ## 📋 At a glance
 
@@ -107,11 +107,11 @@ The pictures are of the app in an emulator, against a demo monitor with invented
 
 Every tuned value is in `app/src/main/assets/app_config.json`: the paths, the timeouts, the size limit, the push rule and the link scheme. The address of the monitor, its access token and your user are typed in the settings of the app and kept on the phone.
 
-The monitor needs `listen.network` on; a name (not an address) used to reach it goes in `listen.allowed_hosts`; set the access token in `MONITOR_ACCESS_TOKEN` so that it does not change at each start; with users (team mode) turn on `auth.allow_bearer` too.
+The monitor needs `listen.network` on; a name (not an address) used to reach it goes in `listen.allowed_hosts`; set the access token in `MONITOR_ACCESS_TOKEN` so that it does not change at each start; with users (team mode) turn on `auth.allow_bearer` too. To pair with a code, turn `pairing.enabled` on in the monitor.
 
 ## 🚀 Quick start
 
-You need JDK 21 and the Android SDK (Android Studio brings both) to build; the light checks need only Python 3.10 or newer. Open the app, go to Settings, type the address of your monitor and its token, and save.
+You need JDK 21 and the Android SDK (Android Studio brings both) to build; the light checks need only Python 3.10 or newer. Open the app, go to Settings, pair with the code the monitor shows (or type its address and token and save).
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
@@ -181,11 +181,11 @@ MONITOR-ANDROID/
 * Preliminary release: the app has not been run on a phone.
 * The Lite edition of the monitor has no alerts, repositories or proposals, so the app shows only that.
 * There is no push service: the monitor does not send push messages yet.
-* Pairing a phone with the QR code of the monitor is not supported; the access token is typed.
+* The app has no QR scanner of its own: the camera of the phone reads the QR code of the monitor and its page opens the app; the code or the link can also be typed or pasted. Pairing has not been tried on a real phone.
 
 **Next**
 
-* Try it on a phone against a real monitor, then pairing by QR code, and push when the monitor offers it.
+* Try it on a phone against a real monitor, pairing included, and push when the monitor offers it.
 
 ## 🌍 Languages
 
