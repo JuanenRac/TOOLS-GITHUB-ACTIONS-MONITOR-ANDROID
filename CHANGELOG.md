@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The README now starts with the name and e-mail of the author.
+
 - **The README says that pairing exists:** the eight README files no longer state that pairing with the QR code of the monitor is not supported; they say how it is done (the camera of the phone reads the code, the app has no scanner of its own) and what the monitor needs (`pairing.enabled`).
 - **No workflow runs on a timer any more:** the weekly CodeQL run is removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it. The light check of the app fails when a workflow brings a schedule back.
 
