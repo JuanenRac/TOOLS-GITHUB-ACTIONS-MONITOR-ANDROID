@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The pictures of the README are taken again from the current app against the current monitor, with invented data.
 - The README now starts with the name and e-mail of the author.
 
 - **The README says that pairing exists:** the eight README files no longer state that pairing with the QR code of the monitor is not supported; they say how it is done (the camera of the phone reads the code, the app has no scanner of its own) and what the monitor needs (`pairing.enabled`).
