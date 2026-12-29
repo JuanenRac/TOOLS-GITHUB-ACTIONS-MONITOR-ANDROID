@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The README screenshots are taken again with the current interface, against a monitor with made-up data.
 - The pictures of the README are taken again from the current app against the current monitor, with invented data.
 - The README now starts with the name and e-mail of the author.
 
