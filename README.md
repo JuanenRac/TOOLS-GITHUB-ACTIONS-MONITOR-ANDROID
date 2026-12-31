@@ -130,7 +130,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-153 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 11 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
+153 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 30 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
 
 ## 🏗️ Build & Release
 

@@ -130,7 +130,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-153 test unitari girano sulla JVM (`./gradlew testDebugUnitTest`) senza telefono: il client contro risposte registrate da un monitor dimostrativo, i rifiuti, i link, le impostazioni e la regola push. Cinque parlano con monitor dimostrativi in esecuzione e vengono saltati se il job CI "contract" non li avvia. 11 test Python coprono il repository e i controlli leggeri dell’app. Nulla è stato eseguito su un telefono.
+153 test unitari girano sulla JVM (`./gradlew testDebugUnitTest`) senza telefono: il client contro risposte registrate da un monitor dimostrativo, i rifiuti, i link, le impostazioni e la regola push. Cinque parlano con monitor dimostrativi in esecuzione e vengono saltati se il job CI "contract" non li avvia. 30 test Python coprono il repository e i controlli leggeri dell’app. Nulla è stato eseguito su un telefono.
 
 ## 🏗️ Compilazione e rilascio
 

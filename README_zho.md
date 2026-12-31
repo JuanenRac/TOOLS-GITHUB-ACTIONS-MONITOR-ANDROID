@@ -130,7 +130,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-153 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。11 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
+153 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。30 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
 
 ## 🏗️ 构建与发布
 
