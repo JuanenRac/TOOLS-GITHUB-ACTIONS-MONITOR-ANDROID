@@ -86,6 +86,8 @@ data class AppConfig(
     val cache: CacheConfig,
     val callLog: CallLogConfig,
     val update: UpdateConfig,
+    /** A tab read this long ago is marked as old and read again when it comes to the front. */
+    val staleAfterSeconds: Int = 300,
 ) {
     /** The path of an endpoint of the monitor. */
     fun path(name: String): String = endpoints[name] ?: throw ConfigException("no endpoint named $name")
@@ -172,6 +174,7 @@ data class AppConfig(
                         readTimeoutMs = ranged(update.getInt("read_timeout_ms"), 500, 300_000, "update.read_timeout_ms"),
                         allowedHosts = hosts,
                     ),
+                    staleAfterSeconds = ranged(root.optJSONObject("freshness")?.optInt("stale_after_seconds", 300) ?: 300, 10, 86_400, "stale_after_seconds"),
                 )
             } catch (e: JSONException) {
                 throw ConfigException("app_config.json: " + (e.message ?: "unreadable"))

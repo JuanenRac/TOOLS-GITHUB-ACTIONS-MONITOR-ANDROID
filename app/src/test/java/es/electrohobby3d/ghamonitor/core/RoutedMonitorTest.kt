@@ -40,6 +40,24 @@ class RoutedMonitorTest {
         }
     }
 
+    @Test fun anotherDeviceAtThePlainHomeAddressDoesNotEndTheSearch() {
+        for (key in listOf(ErrorKey.UNAUTHORIZED, ErrorKey.NOT_FOUND, ErrorKey.BAD_RESPONSE)) {
+            val home = Route("home", "home", MonitorApi("http://192.168.1.50", "t", "", FakeTransport.ok("{}"), config), unproven = true)
+            val monitor = RoutedMonitor(listOf(home, route("vpn")), skipMs = 60_000, clock = { 0L })
+            var asked = 0
+            assertEquals("remote", monitor.ask { asked++; if (asked == 1) throw ApiException(key) else "remote" })
+            assertEquals("vpn", monitor.activeId)
+        }
+    }
+
+    @Test fun theAnswerOfTheHomeAddressIsToldWhenNoOtherWayWorks() {
+        val home = Route("home", "home", MonitorApi("http://192.168.1.50", "t", "", FakeTransport.ok("{}"), config), unproven = true)
+        val monitor = RoutedMonitor(listOf(home, route("vpn")), skipMs = 60_000, clock = { 0L })
+        var asked = 0
+        val error = assertThrows(ApiException::class.java) { monitor.ask { asked++; throw ApiException(if (asked == 1) ErrorKey.UNAUTHORIZED else ErrorKey.NETWORK) } }
+        assertEquals(ErrorKey.UNAUTHORIZED, error.key)
+    }
+
     @Test fun aRouteThatFailedIsLeftAloneForAWhileAndThenTriedAgain() {
         var now = 1_000_000L
         val monitor = routed("home", "vpn", clock = { now })

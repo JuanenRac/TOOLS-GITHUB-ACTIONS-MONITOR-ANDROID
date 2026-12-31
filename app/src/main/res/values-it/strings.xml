@@ -231,4 +231,8 @@
     <string name="update_err_signer">Il file è firmato con una chiave diversa da quella dell\'app installata. È stato eliminato e non installato.</string>
     <string name="update_err_signer_unknown">Non è stato possibile leggere la firma del file o dell\'app installata. Non è stato installato nulla.</string>
     <string name="update_err_storage">Non è stato possibile salvare il file oppure non c\'è più. Cerca di nuovo l\'aggiornamento.</string>
+    <string name="data_read_at">Letto alle %1$s.</string>
+    <string name="data_old">Letto alle %1$s. Potrebbe non essere più così.</string>
+    <string name="local_network_needed">Il monitor è sulla rete locale. Android richiede il permesso per raggiungerlo: senza, l’app non può collegarsi.</string>
+    <string name="btn_app_settings">Impostazioni dell’app</string>
 </resources>

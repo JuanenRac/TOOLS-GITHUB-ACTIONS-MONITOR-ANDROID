@@ -43,6 +43,7 @@ fun ProposalsScreen(ui: UiState, model: MonitorViewModel) {
                 FilterChip(selected = ui.proposalFilter == null, onClick = { model.setProposalFilter(null) }, label = { Text(stringResource(R.string.alerts_filter_all)) })
                 FilterChip(selected = ui.proposalFilter == "pending", onClick = { model.setProposalFilter("pending") }, label = { Text(stringResource(R.string.state_pending)) })
             }
+            AgeLine(ui, MainActivity.TAB_PROPOSALS)
             ErrorLine(ui, model)
             WaitingLine(ui, ui.proposals == null)
             if (list != null && !list.enabled) Text(stringResource(R.string.proposal_off), modifier = Modifier.padding(vertical = 8.dp))

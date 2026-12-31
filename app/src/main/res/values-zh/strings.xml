@@ -231,4 +231,8 @@
     <string name="update_err_signer">该文件的签名密钥与已安装的应用不同,已删除且未安装。</string>
     <string name="update_err_signer_unknown">无法读取该文件或已安装应用的签名,未安装。</string>
     <string name="update_err_storage">无法保存该文件,或文件已不存在。请重新检查更新。</string>
+    <string name="data_read_at">读取于 %1$s。</string>
+    <string name="data_old">读取于 %1$s。情况可能已经改变。</string>
+    <string name="local_network_needed">监视器位于您的本地网络。Android 需要您的授权才能访问它：没有授权，应用无法连接。</string>
+    <string name="btn_app_settings">应用设置</string>
 </resources>

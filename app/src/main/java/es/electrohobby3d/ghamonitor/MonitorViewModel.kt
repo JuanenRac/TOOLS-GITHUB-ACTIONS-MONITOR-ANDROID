@@ -5,6 +5,8 @@ package es.electrohobby3d.ghamonitor
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import es.electrohobby3d.ghamonitor.core.AlertList
@@ -26,6 +28,7 @@ import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.HttpUrlTransport
 import es.electrohobby3d.ghamonitor.core.LessonList
 import es.electrohobby3d.ghamonitor.core.LinkCheck
+import es.electrohobby3d.ghamonitor.core.LocalNetwork
 import es.electrohobby3d.ghamonitor.core.MonitorApi
 import es.electrohobby3d.ghamonitor.core.MonitorSettings
 import es.electrohobby3d.ghamonitor.core.MonitorUrl
@@ -45,6 +48,7 @@ import es.electrohobby3d.ghamonitor.core.Route
 import es.electrohobby3d.ghamonitor.core.RoutedMonitor
 import es.electrohobby3d.ghamonitor.core.SettingsRepository
 import es.electrohobby3d.ghamonitor.core.Summary
+import es.electrohobby3d.ghamonitor.core.TabAges
 import es.electrohobby3d.ghamonitor.core.TeamHealth
 import es.electrohobby3d.ghamonitor.core.Transport
 import es.electrohobby3d.ghamonitor.core.UpdateCheck
@@ -98,6 +102,13 @@ data class UiState(
     val detail: ProposalDetail? = null,
     /** For each tab that shows the last picture because the monitor did not answer: the second (Unix time) that picture was read. */
     val staleAt: Map<Int, Long> = emptyMap(),
+    /** When each tab was read, and which could not be read again. */
+    val ages: TabAges = TabAges(),
+    val staleAfterSeconds: Long = 300,
+    /** True while the permission of the local network has to be asked for. */
+    val askLocalNetwork: Boolean = false,
+    /** True when that permission is missing and the home monitor cannot be reached without it. */
+    val localNetworkDenied: Boolean = false,
     val calls: List<CallEntry> = emptyList(),
     val waitSeconds: Int = 15,
     val slowAfterMs: Int = 4000,
@@ -138,6 +149,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     private var api: RoutedMonitor? = null
     private var cache: ResponseCache? = null      // the last answers of the monitor of the saved address; null while there is no address
     private var cacheOn = true
+    private var localAsked = false
+    private var afterPermission: (() -> Unit)? = null
 
     init {
         reloadSettings()
@@ -161,6 +174,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 settings = settings, profiles = profiles, profilesWithToken = profiles.filter { p -> profileRepo.hasToken(p.id) }.map { p -> p.id }.toSet(), activeRoute = "", loading = false,
                 auth = null, summary = null, alerts = null, repos = null, proposals = null, lessons = null, detail = null, staleAt = emptyMap(), errorDetail = null,
+                ages = TabAges(), staleAfterSeconds = cfg.staleAfterSeconds.toLong(), localNetworkDenied = localAsked && blocked(settings.baseUrl),
                 waitSeconds = (cfg.api.readTimeoutMs / 1000).coerceAtLeast(1), slowAfterMs = cfg.api.slowAfterMs, repository = cfg.update.repository,
             )
         }
@@ -184,7 +198,35 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         }
         val keeping = cache
         val transport: Transport = if (cacheOn && keeping != null) CachingTransport(retrying, keeping) else retrying
-        return Route(endpoint.id, endpoint.name, MonitorApi(endpoint.baseUrl, endpoint.token, session, transport, cfg, endpoint.extraHeaders, callLog))
+        val unproven = !endpoint.remote && endpoint.baseUrl.startsWith("http://")
+        return Route(endpoint.id, endpoint.name, MonitorApi(endpoint.baseUrl, endpoint.token, session, transport, cfg, endpoint.extraHeaders, callLog), unproven)
+    }
+
+    // ---- the permission of the local network (Android 17) ----------------------------------------------------------------------------------------------
+
+    private fun blocked(url: String): Boolean = LocalNetwork.blocks(
+        url, Build.VERSION.SDK_INT, getApplication<Application>().checkSelfPermission(LocalNetwork.PERMISSION) == PackageManager.PERMISSION_GRANTED,
+    )
+
+    /** Asks for the permission once, before the first connection to a local address; [then] runs after the answer. True when the call has to wait. */
+    private fun waitsForPermission(url: String, then: () -> Unit): Boolean {
+        if (!blocked(url)) return false
+        if (localAsked && !_ui.value.askLocalNetwork) {
+            _ui.update { it.copy(localNetworkDenied = true) }
+            return false
+        }
+        localAsked = true
+        afterPermission = then
+        _ui.update { it.copy(askLocalNetwork = true) }
+        return true
+    }
+
+    /** The person answered the question of the system (or came back from the settings of the app). */
+    fun localNetworkAnswered(granted: Boolean) {
+        val next = afterPermission
+        afterPermission = null
+        _ui.update { it.copy(askLocalNetwork = false, localNetworkDenied = !granted) }
+        next?.invoke()
     }
 
     /** Keeps the address and the token, then asks the monitor who we are: that says whether the token is right and whether it also asks a person to sign in. */
@@ -217,6 +259,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         when (val checked = MonitorUrl.check(typed)) {
             is UrlCheck.Bad -> _ui.update { it.copy(pairUrlProblem = checked.reason, error = null, errorDetail = null, notice = null) }
             is UrlCheck.Good -> {
+                if (waitsForPermission(checked.base) { pair(linkText, codeText) }) return
                 _ui.update { it.copy(pairUrlProblem = null, loading = true, error = null, errorDetail = null, notice = null) }
                 val client = MonitorApi(checked.base, "", "", HttpUrlTransport(ApiConfig(cfg.pair.connectTimeoutMs, cfg.pair.readTimeoutMs, cfg.api.maxResponseBytes)), cfg, callLog = callLog)
                 viewModelScope.launch {
@@ -391,7 +434,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
      * Runs [block] with the client off the main thread; [done] runs on the main one. Any failure ends in [UiState.error]. With a [tab], a monitor that does not answer shows that tab's
      * last picture (with the time it was read) when there is one, and still says what failed.
      */
-    private fun <T> call(block: (MonitorApi) -> T, tab: Int? = null, done: (T) -> Unit) {
+    private fun <T> call(block: (MonitorApi) -> T, tab: Int? = null, mark: Int? = tab, done: (T) -> Unit) {
+        if (waitsForPermission(_ui.value.settings.baseUrl) { call(block, tab, mark, done) }) return
         val client = api
         if (client == null) {
             _ui.update { it.copy(error = ErrorKey.NOT_CONFIGURED, errorDetail = null) }
@@ -413,11 +457,17 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             if (value != null) {
                 _ui.update {
                     val marked = if (tab == null) it.staleAt else if (outcome.staleAt > 0) it.staleAt + (tab to outcome.staleAt) else it.staleAt - tab
-                    it.copy(loading = false, activeRoute = if (outcome.failure == null) client.activeId else it.activeRoute, staleAt = marked, calls = callLog.snapshot())
+                    val ages = when {
+                        mark == null -> it.ages
+                        outcome.failure == null -> it.ages.read(mark, System.currentTimeMillis() / 1000)
+                        else -> it.ages.read(mark, outcome.staleAt).failure(mark)
+                    }
+                    it.copy(loading = false, activeRoute = if (outcome.failure == null) client.activeId else it.activeRoute, staleAt = marked, ages = ages, calls = callLog.snapshot())
                 }
                 done(value)
                 outcome.failure?.let { problem -> _ui.update { it.copy(error = problem.key, errorDetail = detailOf(problem)) } }
             } else {
+                if (mark != null) _ui.update { it.copy(ages = it.ages.failure(mark)) }
                 failed(outcome.failure ?: ApiException(ErrorKey.UNKNOWN))
             }
         }
@@ -460,9 +510,9 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         call({ it.teamHealth(text) }, MainActivity.TAB_REPOS) { team -> _ui.update { if (it.repoFilter == text) it.copy(repos = team) else it } }
     }
 
-    fun loadProposals() = call({ it.proposals() }) { list -> _ui.update { it.copy(proposals = list) } }
+    fun loadProposals() = call({ it.proposals() }, mark = MainActivity.TAB_PROPOSALS) { list -> _ui.update { it.copy(proposals = list) } }
 
-    fun loadLessons() = call({ it.lessons() }) { list -> _ui.update { it.copy(lessons = list) } }
+    fun loadLessons() = call({ it.lessons() }, mark = MainActivity.TAB_LESSONS) { list -> _ui.update { it.copy(lessons = list) } }
 
     /** Tries again what the tab that is open asks of the monitor. */
     fun retry() {
@@ -555,6 +605,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
      * back from the installer without having installed, the offer is shown again.
      */
     fun resumed() {
+        if (_ui.value.localNetworkDenied && !blocked(_ui.value.settings.baseUrl)) _ui.update { it.copy(localNetworkDenied = false) }
+        reloadIfOld()
         val worker = updater ?: return
         when (val state = _ui.value.update) {
             is UpdateState.NeedsPermission -> {
@@ -574,7 +626,16 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- navigation -----------------------------------------------------------------------------------------------------------------------------------
 
-    fun selectTab(tab: Int) { _ui.update { it.copy(tab = tab, error = null, errorDetail = null, notice = null, detail = null, showAbout = false) } }
+    fun selectTab(tab: Int) {
+        _ui.update { it.copy(tab = tab, error = null, errorDetail = null, notice = null, detail = null, showAbout = false) }
+        reloadIfOld()
+    }
+
+    /** Reads the open tab again when what it shows was read too long ago. */
+    private fun reloadIfOld() {
+        val now = _ui.value
+        if (now.settings.configured && now.ages.expired(now.tab, System.currentTimeMillis() / 1000, now.staleAfterSeconds)) retry()
+    }
 
     /** A link (ghamon://proposal/... or ghamon://pair?...): open what it names. A link never decides anything: a pairing link only fills in the fields and waits for the person to press Pair. */
     fun handleIntent(intent: Intent?) {

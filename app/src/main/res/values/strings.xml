@@ -231,4 +231,8 @@
     <string name="update_err_signer">The file is signed by another key than the installed app. It was deleted and not installed.</string>
     <string name="update_err_signer_unknown">The signature of the file or of the installed app could not be read. It was not installed.</string>
     <string name="update_err_storage">The file could not be stored or is no longer there. Look for the update again.</string>
+    <string name="data_read_at">Read at %1$s.</string>
+    <string name="data_old">Read at %1$s. It may no longer be so.</string>
+    <string name="local_network_needed">The monitor is on your local network. Android needs your permission to reach it: without it the app cannot connect.</string>
+    <string name="btn_app_settings">App settings</string>
 </resources>

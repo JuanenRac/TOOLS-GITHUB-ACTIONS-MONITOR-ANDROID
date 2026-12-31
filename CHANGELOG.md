@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **What a tab shows says when it was read:** every tab states the time of its last read, marks it as possibly out of date after five minutes (`freshness.stale_after_seconds` in `app_config.json`) or after a failed reload, and reads it again when it comes to the front.
+- **Android 17 and the home network:** the app declares the local network permission, asks for it before the first connection to a local address and, when it is refused, says so with a button to the settings of the app.
+- **A wrong answer at the home address no longer hides the remote servers:** when the home address uses plain http and something there answers like another device, the next route is tried.
+
 ## [0.1.5] - Pairing told as it is and a stricter version guard
 
 This release is preliminary: the app has not been tested on a real phone. The app behaves as in 0.1.4; what changes is its documentation and the checks around it.
