@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-159-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-163-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.5-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.5` |
 | Maturity | Scaffolding |
-| Tests | 159 |
+| Tests | 163 |
 | Stack | Kotlin, Jetpack Compose (Android 8.0+) |
 | On real hardware | Not tested on a real phone (preliminary) |
 
@@ -52,7 +52,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures, the light checks of the app (eight languages, resources, secrets) and their tests run in CI. |
-| Rules and monitor client | 🟡 | 159 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
+| Rules and monitor client | 🟡 | 163 JVM unit tests are written, among them the client against answers recorded from a demo monitor; the CI runs them with Gradle, checks how many ran, and runs the client against running demo monitors. |
 | Screens and Keystore | 🟠 | Pictured in an emulator against a demo monitor; never run on a phone. |
 | Push notifications | 🔴 | The monitor has no push service, so the app offers no switch and asks no permission. |
 | Monitor routes | 🟡 | Checked against the demo monitor of the commit pinned in `.github/workflows/ci.yml`; not against a monitor in daily use. |
@@ -97,6 +97,7 @@ The pictures are of the app in an emulator, against a demo monitor with invented
 * The access token and the session are sealed with AES-GCM under a key that lives in the Android Keystore, are never written to a log or an error text, and are sent only to the address that was typed; changing the address drops them, and redirects are never followed.
 * The password is sent once to sign in and is not kept.
 * Plain `http://` is accepted only for localhost, `.local` names and private IPv4 addresses; any other host needs `https://`, checked against the system authorities only.
+* A plain `http://` home address is only asked on the Wi-Fi where it was saved or paired; elsewhere the token is not sent (remote servers are still tried). Android gives the name of the Wi-Fi only with the location permission; no position is read. It can be turned off in the settings.
 * A remote server needs `https://` (a private network accepts plain `http://` only for private addresses, the `100.64.0.0/10` range and `.ts.net` names); the certificate is checked by the system first and, when you set a pin, against the pin as well; a certificate that fails is never worked around by trying another route, and the app only reads from a remote server.
 * A link only opens a proposal; nothing is approved or executed from the phone.
 * App data is excluded from backups, and `python -I tools/check_app.py` fails when a Firebase file, a keystore or a key is in the tree.
@@ -130,7 +131,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-159 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 30 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
+163 unit tests run on the JVM (`./gradlew testDebugUnitTest`) with no phone: the client against answers recorded from a demo monitor, its refusals, the links, the settings and the push rule. Five of them talk to running demo monitors and are skipped unless the CI job "contract" starts those. 30 Python tests cover the repository and the light checks of the app. Nothing here has been run on a phone.
 
 ## 🏗️ Build & Release
 

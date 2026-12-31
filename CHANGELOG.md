@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **A plain http home address is only asked at home:** the token is not sent to it outside the Wi-Fi where the address was saved or the phone was paired, and remote servers are still tried. Android gives the name of the Wi-Fi only with the location permission, asked when such an address is saved or paired; no position is read. After updating, save the address again while at home. The switch "Plain http only on the home Wi-Fi" turns this off.
+
 ## [0.1.5] - Pairing told as it is and a stricter version guard
 
 This release is preliminary: the app has not been tested on a real phone. It fixes how old data, the local network and a wrong home address are handled, and brings the documentation and the checks up to date.

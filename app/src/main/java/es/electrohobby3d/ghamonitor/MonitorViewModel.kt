@@ -2,10 +2,12 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.ghamonitor
 
+import android.Manifest
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,6 +27,8 @@ import es.electrohobby3d.ghamonitor.core.ConnectionPlan
 import es.electrohobby3d.ghamonitor.core.DeepLink
 import es.electrohobby3d.ghamonitor.core.Endpoint
 import es.electrohobby3d.ghamonitor.core.ErrorKey
+import es.electrohobby3d.ghamonitor.core.HomeNetwork
+import es.electrohobby3d.ghamonitor.core.HomeNetworkTransport
 import es.electrohobby3d.ghamonitor.core.HttpUrlTransport
 import es.electrohobby3d.ghamonitor.core.LessonList
 import es.electrohobby3d.ghamonitor.core.LinkCheck
@@ -109,6 +113,8 @@ data class UiState(
     val askLocalNetwork: Boolean = false,
     /** True when that permission is missing and the home monitor cannot be reached without it. */
     val localNetworkDenied: Boolean = false,
+    /** True while the location permission, which the name of the Wi-Fi needs, has to be asked for. */
+    val askHomeWifi: Boolean = false,
     val calls: List<CallEntry> = emptyList(),
     val waitSeconds: Int = 15,
     val slowAfterMs: Int = 4000,
@@ -122,7 +128,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         const val PREFS = "ghamonitor_settings"
 
         /** A failure after which the last picture is worth showing: the monitor is slow, busy or out of reach. A refusal, a certificate problem or a lock-out is never hidden behind it. */
-        val STALE_OK = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT, ErrorKey.SERVER_ERROR, ErrorKey.BAD_RESPONSE)
+        val STALE_OK = setOf(ErrorKey.NETWORK, ErrorKey.NOT_HOME_WIFI, ErrorKey.TIMEOUT, ErrorKey.SERVER_ERROR, ErrorKey.BAD_RESPONSE)
     }
 
     private val config: AppConfig? = try {
@@ -151,6 +157,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
     private var cacheOn = true
     private var localAsked = false
     private var afterPermission: (() -> Unit)? = null
+    private var afterHomeWifi: (() -> Unit)? = null
 
     init {
         reloadSettings()
@@ -169,7 +176,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
         val plan = ConnectionPlan.build(home, settings.remoteEnabled, remotes, settings.route)
         cacheOn = settings.cacheEnabled
         cache = if (settings.baseUrl.isEmpty()) null else ResponseCache(prefs, box, settings.baseUrl, cfg.cache.maxEntries, cfg.cache.maxAgeHours * 3600L, cfg.cache.maxBodyKb * 1024)
-        api = if (plan.isEmpty()) null else RoutedMonitor(plan.map { routeFor(cfg, it, settings.session, plan.size > 1) }, cfg.remote.skipAfterFailureMs.toLong())
+        api = if (plan.isEmpty()) null else RoutedMonitor(plan.map { routeFor(cfg, it, settings, plan.size > 1) }, cfg.remote.skipAfterFailureMs.toLong())
         _ui.update {
             it.copy(
                 settings = settings, profiles = profiles, profilesWithToken = profiles.filter { p -> profileRepo.hasToken(p.id) }.map { p -> p.id }.toSet(), activeRoute = "", loading = false,
@@ -184,7 +191,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
      * One route: a remote one gets its own timeouts, its pin and a bounded retry of the reads; the home one is only probed briefly when there is another way to try, and otherwise retried a
      * little too. What a good read brings is kept for when the monitor does not answer later.
      */
-    private fun routeFor(cfg: AppConfig, endpoint: Endpoint, session: String, hasAlternative: Boolean): Route {
+    private fun routeFor(cfg: AppConfig, endpoint: Endpoint, settings: MonitorSettings, hasAlternative: Boolean): Route {
         val timeouts = when {
             endpoint.remote -> ApiConfig(cfg.remote.connectTimeoutMs, cfg.remote.readTimeoutMs, cfg.api.maxResponseBytes)
             hasAlternative -> cfg.api.copy(connectTimeoutMs = cfg.remote.homeProbeConnectMs)
@@ -196,10 +203,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             hasAlternative -> base
             else -> RetryingTransport(base, cfg.api.homeAttempts, cfg.api.homeBackoffMs.toLong())
         }
+        // the home address over plain http is only asked on a Wi-Fi of home
+        val guarded: Transport = if (endpoint.remote) retrying else HomeNetworkTransport(retrying) {
+            HomeNetwork.maySend(endpoint.baseUrl, settings.homeWifiOnly, settings.homeNetworks, currentWifi())
+        }
         val keeping = cache
-        val transport: Transport = if (cacheOn && keeping != null) CachingTransport(retrying, keeping) else retrying
+        val transport: Transport = if (cacheOn && keeping != null) CachingTransport(guarded, keeping) else guarded
         val unproven = !endpoint.remote && endpoint.baseUrl.startsWith("http://")
-        return Route(endpoint.id, endpoint.name, MonitorApi(endpoint.baseUrl, endpoint.token, session, transport, cfg, endpoint.extraHeaders, callLog), unproven)
+        return Route(endpoint.id, endpoint.name, MonitorApi(endpoint.baseUrl, endpoint.token, settings.session, transport, cfg, endpoint.extraHeaders, callLog), unproven)
     }
 
     // ---- the permission of the local network (Android 17) ----------------------------------------------------------------------------------------------
@@ -231,11 +242,14 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Keeps the address and the token, then asks the monitor who we are: that says whether the token is right and whether it also asks a person to sign in. */
     fun saveSettings(url: String, token: String) {
-        when (val checked = MonitorUrl.check(url)) {
+        val checkedFirst = MonitorUrl.check(url)
+        if (checkedFirst is UrlCheck.Good && waitsForWifiName(checkedFirst.base) { saveSettings(url, token) }) return
+        when (val checked = checkedFirst) {
             is UrlCheck.Bad -> _ui.update { it.copy(urlProblem = checked.reason, notice = null) }
             is UrlCheck.Good -> {
                 if (token.isNotBlank() || checked.base != _ui.value.settings.baseUrl) clearCache()
                 settingsRepo.save(checked.base, token)
+                rememberHomeWifi(checked.base, currentWifi())
                 reloadSettings()
                 _ui.update { it.copy(urlProblem = null, notice = Notice.SETTINGS_SAVED, error = null) }
                 if (api != null) checkConnection()
@@ -260,6 +274,8 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
             is UrlCheck.Bad -> _ui.update { it.copy(pairUrlProblem = checked.reason, error = null, errorDetail = null, notice = null) }
             is UrlCheck.Good -> {
                 if (waitsForPermission(checked.base) { pair(linkText, codeText) }) return
+                if (waitsForWifiName(checked.base) { pair(linkText, codeText) }) return
+                val pairedOn = currentWifi()
                 _ui.update { it.copy(pairUrlProblem = null, loading = true, error = null, errorDetail = null, notice = null) }
                 val client = MonitorApi(checked.base, "", "", HttpUrlTransport(ApiConfig(cfg.pair.connectTimeoutMs, cfg.pair.readTimeoutMs, cfg.api.maxResponseBytes)), cfg, callLog = callLog)
                 viewModelScope.launch {
@@ -276,6 +292,7 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
                     if (paired != null) {
                         clearCache()
                         settingsRepo.savePaired(checked.base, paired.token)
+                        rememberHomeWifi(checked.base, pairedOn)
                         reloadSettings()
                         _ui.update { it.copy(pairDraft = null, calls = callLog.snapshot()) }
                         checkConnection()
@@ -329,6 +346,39 @@ class MonitorViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    // ---- the Wi-Fi of home ----------------------------------------------------------------------------------------------------------------------------
+
+    private fun hasLocation(): Boolean = getApplication<Application>().checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    @Suppress("DEPRECATION")
+    private fun currentWifi(): String? = HomeNetwork.wifiName(
+        runCatching { getApplication<Application>().applicationContext.getSystemService(WifiManager::class.java)?.connectionInfo?.ssid }.getOrNull(),
+    )
+
+    /** The name of the Wi-Fi needs the location permission: asked when a plain http address is saved or paired; [then] runs after the answer, whatever it is. */
+    private fun waitsForWifiName(url: String, then: () -> Unit): Boolean {
+        if (afterHomeWifi != null || !_ui.value.settings.homeWifiOnly || !HomeNetwork.needsBinding(url) || hasLocation()) return false
+        afterHomeWifi = then
+        _ui.update { it.copy(askHomeWifi = true) }
+        return true
+    }
+
+    fun homeWifiAnswered() {
+        val next = afterHomeWifi
+        _ui.update { it.copy(askHomeWifi = false) }
+        next?.invoke()          // still set while it runs, so a refusal is not asked about twice
+        afterHomeWifi = null
+    }
+
+    private fun rememberHomeWifi(url: String, wifi: String?) {
+        if (wifi != null && HomeNetwork.needsBinding(url)) settingsRepo.addHomeNetwork(wifi)
+    }
+
+    fun setHomeWifiOnly(on: Boolean) {
+        settingsRepo.setHomeWifiOnly(on)
+        reloadSettings()
     }
 
     // ---- remote access: the master switch, the choice of route and the remote servers -------------------------------------------------------------------

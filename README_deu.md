@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-159-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-163-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.5-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.5` |
 | Reifegrad | Gerüst |
-| Tests | 159 |
+| Tests | 163 |
 | Technologie-Stack | Kotlin, Jetpack Compose (Android 8.0+) |
 | Auf echter Hardware | Nicht auf einem echten Telefon getestet (vorläufig) |
 
@@ -52,7 +52,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Bildprüfung, die leichten Prüfungen der App (acht Sprachen, Ressourcen, Geheimnisse) und ihre Tests laufen im CI. |
-| Regeln und Monitor-Client | 🟡 | 159 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
+| Regeln und Monitor-Client | 🟡 | 163 JVM-Unit-Tests sind geschrieben, darunter der Client gegen aufgezeichnete Antworten eines Demo-Monitors; die CI führt sie mit Gradle aus, prüft ihre Anzahl und lässt den Client gegen laufende Demo-Monitore arbeiten. |
 | Ansichten und Keystore | 🟠 | In einem Emulator gegen einen Demo-Monitor fotografiert; nie auf einem Telefon ausgeführt. |
 | Push-Benachrichtigungen | 🔴 | Der Monitor hat keinen Push-Dienst: Die App bietet keinen Schalter und fragt keine Berechtigung ab. |
 | Routen des Monitors | 🟡 | Gegen den Demo-Monitor des in `.github/workflows/ci.yml` festgelegten Commits geprüft; nicht gegen einen Monitor im Alltag. |
@@ -97,6 +97,7 @@ Die Bilder zeigen die App in einem Emulator gegen einen Demo-Monitor mit erfunde
 * Zugriffstoken und Sitzung werden mit AES-GCM unter einem Schlüssel aus dem Android Keystore versiegelt, nie in ein Protokoll oder einen Fehlertext geschrieben und nur an die eingegebene Adresse gesendet; beim Ändern der Adresse werden sie verworfen, Weiterleitungen werden nie befolgt.
 * Das Passwort wird einmal zum Anmelden gesendet und nicht gespeichert.
 * Unverschlüsseltes `http://` wird nur für localhost, `.local`-Namen und private IPv4-Adressen akzeptiert; jeder andere Host braucht `https://`, geprüft nur gegen die Zertifizierungsstellen des Systems.
+* Eine Heimadresse mit `http://` wird nur im WLAN abgefragt, in dem sie gespeichert oder gekoppelt wurde; anderswo wird der Token nicht gesendet (entfernte Server werden weiter versucht). Android nennt den WLAN-Namen nur mit der Standortberechtigung; es wird keine Position gelesen. In den Einstellungen abschaltbar.
 * Ein entfernter Server braucht `https://` (ein privates Netzwerk akzeptiert unverschlüsseltes `http://` nur für private Adressen, den Bereich `100.64.0.0/10` und `.ts.net`-Namen); das Zertifikat prüft zuerst das System und, wenn Sie einen Fingerabdruck festlegen, zusätzlich dieser; ein fehlerhaftes Zertifikat wird nie durch eine andere Route umgangen, und die App liest von einem entfernten Server nur.
 * Ein Link öffnet nur einen Vorschlag; vom Telefon aus wird nichts genehmigt oder ausgeführt.
 * Die App-Daten sind von Sicherungen ausgenommen, und `python -I tools/check_app.py` schlägt fehl, wenn eine Firebase-Datei, ein Keystore oder ein Schlüssel im Baum liegt.
@@ -130,7 +131,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-159 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 30 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
+163 Unit-Tests laufen ohne Telefon auf der JVM (`./gradlew testDebugUnitTest`): der Client gegen aufgezeichnete Antworten eines Demo-Monitors, seine Ablehnungen, die Links, die Einstellungen und die Push-Regel. Fünf davon sprechen mit laufenden Demo-Monitoren und werden übersprungen, wenn der CI-Job "contract" sie nicht startet. 30 Python-Tests decken das Repository und die leichten Prüfungen der App ab. Nichts davon lief auf einem Telefon.
 
 ## 🏗️ Build und Veröffentlichung
 

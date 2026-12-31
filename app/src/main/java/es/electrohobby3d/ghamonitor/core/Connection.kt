@@ -196,7 +196,7 @@ class RoutedMonitor(private val routes: List<Route>, private val skipMs: Long, p
                 e.routeId = route.id      // the way that failed, for the line that tells the person which route it was
                 val doubtful = route.unproven && route !== order.last() && e.key in NOT_THE_MONITOR
                 if (doubtful) odd = e else if (e.key !in FALLBACK) throw odd ?: e
-                failedAt[route.id] = now
+                if (e.key != ErrorKey.NOT_HOME_WIFI) failedAt[route.id] = now      // nothing was sent: it is asked again as soon as the phone is home
                 last = e
             }
         }
@@ -205,7 +205,7 @@ class RoutedMonitor(private val routes: List<Route>, private val skipMs: Long, p
 
     companion object {
         /** The failures that make the next route worth a try: no network, or no answer in time. */
-        val FALLBACK = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT)
+        val FALLBACK = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT, ErrorKey.NOT_HOME_WIFI)
 
         /** What another device at the same address is likely to answer. */
         val NOT_THE_MONITOR = setOf(ErrorKey.UNAUTHORIZED, ErrorKey.HOST_NOT_ALLOWED, ErrorKey.FORBIDDEN, ErrorKey.NOT_FOUND, ErrorKey.BAD_RESPONSE, ErrorKey.UNKNOWN)

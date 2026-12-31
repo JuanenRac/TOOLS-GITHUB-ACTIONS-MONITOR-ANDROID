@@ -235,4 +235,7 @@
     <string name="data_old">Read at %1$s. It may no longer be so.</string>
     <string name="local_network_needed">The monitor is on your local network. Android needs your permission to reach it: without it the app cannot connect.</string>
     <string name="btn_app_settings">App settings</string>
+    <string name="err_not_home_wifi">The token was not sent: this is not your home Wi-Fi, or its name cannot be read (it needs the location permission, with location on). At home, save the address again to mark this Wi-Fi.</string>
+    <string name="settings_home_wifi">Plain http only on the home Wi-Fi</string>
+    <string name="settings_home_wifi_hint">Outside it the token is not sent to the home address. The Wi-Fi is marked when you save or pair; reading its name needs the location permission.</string>
 </resources>

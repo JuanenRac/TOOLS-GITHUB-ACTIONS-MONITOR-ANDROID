@@ -37,6 +37,7 @@ enum class ErrorKey {
     BAD_REQUEST,
     SERVER_ERROR,
     NETWORK,
+    NOT_HOME_WIFI,       // the home address is plain http and the phone is not on a Wi-Fi of home: nothing was sent
     TIMEOUT,             // the monitor did not answer in time
     TLS_UNTRUSTED,       // the certificate of the server is not trusted, has expired or is for another name
     TLS_PIN,             // the certificate is trusted but is not the pinned one
@@ -141,6 +142,8 @@ class MonitorApi(
             throw failed(if (e.pinMismatch) ErrorKey.TLS_PIN else ErrorKey.TLS_UNTRUSTED)
         } catch (e: SocketTimeoutException) {
             throw failed(ErrorKey.TIMEOUT)
+        } catch (e: NotHomeNetworkException) {
+            throw failed(ErrorKey.NOT_HOME_WIFI)
         } catch (e: IOException) {
             throw failed(ErrorKey.NETWORK)     // the message of an IO error can name the address: it is not kept
         } catch (e: IllegalArgumentException) {
