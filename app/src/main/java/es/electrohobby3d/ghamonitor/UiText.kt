@@ -30,6 +30,7 @@ fun ErrorKey.res(): Int = when (this) {
     ErrorKey.BAD_REQUEST -> R.string.err_bad_request
     ErrorKey.SERVER_ERROR -> R.string.err_server_error
     ErrorKey.NETWORK -> R.string.err_network
+    ErrorKey.NOT_HOME_WIFI -> R.string.err_not_home_wifi
     ErrorKey.TIMEOUT -> R.string.err_timeout
     ErrorKey.TLS_UNTRUSTED -> R.string.err_tls_untrusted
     ErrorKey.TLS_PIN -> R.string.err_tls_pin

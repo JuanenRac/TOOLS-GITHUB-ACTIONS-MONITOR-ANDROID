@@ -68,6 +68,14 @@ fun SettingsScreen(ui: UiState, model: MonitorViewModel) {
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 tag = "settings-token",
             )
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_home_wifi), style = MaterialTheme.typography.bodyMedium)
+                    Muted(stringResource(R.string.settings_home_wifi_hint))
+                    if (ui.settings.homeNetworks.isNotEmpty()) Muted(ui.settings.homeNetworks.joinToString(", "), Modifier.testTag("home-wifi-names"))
+                }
+                Switch(checked = ui.settings.homeWifiOnly, onCheckedChange = { model.setHomeWifiOnly(it) }, modifier = Modifier.testTag("settings-home-wifi"))
+            }
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { model.saveSettings(url, token); token = "" }, modifier = Modifier.testTag("settings-save")) { Text(stringResource(R.string.btn_save)) }
                 OutlinedButton(onClick = { model.forgetToken() }, enabled = ui.settings.token.isNotEmpty()) { Text(stringResource(R.string.btn_forget_token)) }

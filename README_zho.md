@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-159-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-163-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.5-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.5` |
 | 成熟度 | 脚手架 |
-| 测试 | 159 |
+| 测试 | 163 |
 | 技术栈 | Kotlin、Jetpack Compose（Android 8.0+） |
 | 真实硬件 | 未在真实手机上测试（预览版） |
 
@@ -52,7 +52,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查、应用的轻量检查（八种语言、资源、机密）及其测试都在 CI 中运行。 |
-| 规则与监视器客户端 | 🟡 | 编写了 159 个 JVM 单元测试，其中包括客户端对照从演示监视器录制的响应；CI 用 Gradle 运行并核对数量，还让客户端连接正在运行的演示监视器。 |
+| 规则与监视器客户端 | 🟡 | 编写了 163 个 JVM 单元测试，其中包括客户端对照从演示监视器录制的响应；CI 用 Gradle 运行并核对数量，还让客户端连接正在运行的演示监视器。 |
 | 界面与 Keystore | 🟠 | 在模拟器中连接演示监视器截图；从未在手机上运行。 |
 | 推送通知 | 🔴 | 监视器没有推送服务，因此应用不提供开关，也不申请权限。 |
 | 监视器路由 | 🟡 | 对照 `.github/workflows/ci.yml` 固定提交的演示监视器进行检查；未对照日常使用中的监视器。 |
@@ -97,6 +97,7 @@ TOOLS-GITHUB-ACTIONS-MONITOR-ANDROID 是 GitHub Actions Monitor（TOOLS-GITHUB-A
 * 访问令牌和会话使用 Android Keystore 中的密钥以 AES-GCM 封存，绝不写入日志或错误信息，只发送到所输入的地址；更改地址即丢弃，且从不跟随重定向。
 * 密码仅在登录时发送一次，不会保存。
 * 明文 `http://` 只接受 localhost、`.local` 名称和私有 IPv4 地址；其他主机必须使用 `https://`，且仅信任系统证书机构。
+* 使用 `http://` 的家庭地址仅在保存或配对时所在的 Wi-Fi 上访问；在其他网络中不会发送令牌（仍会尝试远程服务器）。Android 仅在授予定位权限后提供 Wi-Fi 名称；不读取任何位置。可在设置中关闭。
 * 远程服务器需要 `https://`（专用网络仅对私有地址、`100.64.0.0/10` 范围和 `.ts.net` 名称接受明文 `http://`）；证书先由系统检查，若设置了指纹则还会与指纹比对；证书不通过时绝不会换另一条路线绕过，应用只从远程服务器读取。
 * 链接只会打开提案；手机上不会批准或执行任何操作。
 * 应用数据不进入备份；若代码树中出现 Firebase 文件、keystore 或密钥，`python -I tools/check_app.py` 会失败。
@@ -130,7 +131,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-159 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。30 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
+163 个单元测试在 JVM 上运行（`./gradlew testDebugUnitTest`），无需手机：客户端对照从演示监视器录制的响应、各种拒绝、链接、设置和推送规则。其中五个连接正在运行的演示监视器，若 CI 任务 "contract" 未启动它们则跳过。30 个 Python 测试覆盖仓库和应用的轻量检查。以上内容均未在手机上运行过。
 
 ## 🏗️ 构建与发布
 

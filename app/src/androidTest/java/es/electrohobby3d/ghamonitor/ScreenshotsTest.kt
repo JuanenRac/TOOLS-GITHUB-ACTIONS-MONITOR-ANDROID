@@ -44,7 +44,8 @@ class ScreenshotsTest {
     fun connectingAndTheFiveScreens() {
         assumeTrue("no monitor was given", monitor != null)
         rule.onNodeWithTag("tab-settings").performClick()
-        rule.onNodeWithTag("settings-url").performTextInput(monitor!!)
+        rule.onNodeWithTag("settings-home-wifi").performScrollTo().performClick()      // the emulator reaches a demo monitor with invented data
+        rule.onNodeWithTag("settings-url").performScrollTo().performTextInput(monitor!!)
         rule.onNodeWithTag("settings-token").performTextInput("demo-access-0123456789")
         Espresso.closeSoftKeyboard()
         rule.onNodeWithTag("settings-save").performClick()

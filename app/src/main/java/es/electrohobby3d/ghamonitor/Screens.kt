@@ -2,6 +2,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.ghamonitor
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -95,6 +96,8 @@ fun MonitorApp(model: MonitorViewModel) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.localNetworkAnswered(it) }
     LaunchedEffect(ui.askLocalNetwork) { if (ui.askLocalNetwork) permission.launch(LocalNetwork.PERMISSION) }
+    val location = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { model.homeWifiAnswered() }
+    LaunchedEffect(ui.askHomeWifi) { if (ui.askHomeWifi) location.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
     BackHandler(enabled = ui.showAbout) { model.showAbout(false) }
     Scaffold(
         bottomBar = {
@@ -158,11 +161,12 @@ fun ErrorLine(ui: UiState, model: MonitorViewModel, key: ErrorKey? = ui.error) {
             val waited = stringResource(R.string.error_waited, Elapsed.text(detail.elapsedMs))
             Muted(listOf(way, detail.path, waited).filter { it.isNotEmpty() }.joinToString(" - "), Modifier.testTag("error-detail"))
         }
+        if (key == ErrorKey.NOT_HOME_WIFI) AppSettingsButton()
         if (key in RETRYABLE) OutlinedButton(onClick = { model.retry() }, modifier = Modifier.padding(top = 8.dp).testTag("retry")) { Text(stringResource(R.string.btn_retry)) }
     }
 }
 
-private val RETRYABLE = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT, ErrorKey.SERVER_ERROR, ErrorKey.BAD_RESPONSE, ErrorKey.RATE_LIMITED)
+private val RETRYABLE = setOf(ErrorKey.NETWORK, ErrorKey.NOT_HOME_WIFI, ErrorKey.TIMEOUT, ErrorKey.SERVER_ERROR, ErrorKey.BAD_RESPONSE, ErrorKey.RATE_LIMITED)
 
 /** While the monitor has not answered and there is nothing to show yet, the page says it is waiting and for how long at most, instead of staying blank. */
 @Composable
@@ -207,14 +211,20 @@ fun AgeLine(ui: UiState, tab: Int) {
 @Composable
 fun LocalNetworkLine(ui: UiState) {
     if (!ui.localNetworkDenied) return
-    val context = LocalContext.current
     Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Error) {
         Text(stringResource(R.string.local_network_needed), color = MonitorColors.Text, modifier = Modifier.testTag("local-network"))
-        OutlinedButton(
-            onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) },
-            modifier = Modifier.padding(top = 8.dp),
-        ) { Text(stringResource(R.string.btn_app_settings)) }
+        AppSettingsButton()
     }
+}
+
+/** Opens the page of the system where the permissions of this app are given. */
+@Composable
+fun AppSettingsButton() {
+    val context = LocalContext.current
+    OutlinedButton(
+        onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) },
+        modifier = Modifier.padding(top = 8.dp),
+    ) { Text(stringResource(R.string.btn_app_settings)) }
 }
 
 /** A newer version of the app is published: one tap opens the About screen, where it is downloaded and installed only when the person presses the button. */

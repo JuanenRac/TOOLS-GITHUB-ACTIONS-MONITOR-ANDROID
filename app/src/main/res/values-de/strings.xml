@@ -235,4 +235,7 @@
     <string name="data_old">Gelesen um %1$s. Das kann inzwischen anders sein.</string>
     <string name="local_network_needed">Der Monitor ist in Ihrem lokalen Netz. Android braucht Ihre Erlaubnis, ihn zu erreichen: ohne sie kann die App nicht verbinden.</string>
     <string name="btn_app_settings">App-Einstellungen</string>
+    <string name="err_not_home_wifi">Der Token wurde nicht gesendet: Dies ist nicht Ihr Heim-WLAN, oder sein Name ist nicht lesbar (dafür sind die Standortberechtigung und ein aktivierter Standort nötig). Speichern Sie zu Hause die Adresse erneut, um dieses WLAN zu merken.</string>
+    <string name="settings_home_wifi">Unverschlüsseltes http nur im Heim-WLAN</string>
+    <string name="settings_home_wifi_hint">Außerhalb davon wird der Token nicht an die Heimadresse gesendet. Das WLAN wird beim Speichern oder Koppeln gemerkt; sein Name erfordert die Standortberechtigung.</string>
 </resources>

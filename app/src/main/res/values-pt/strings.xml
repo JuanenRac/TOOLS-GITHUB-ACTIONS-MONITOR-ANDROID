@@ -235,4 +235,7 @@
     <string name="data_old">Lido às %1$s. Pode já não ser assim.</string>
     <string name="local_network_needed">O monitor está na sua rede local. O Android precisa da sua permissão para o alcançar: sem ela, a aplicação não consegue ligar.</string>
     <string name="btn_app_settings">Definições da aplicação</string>
+    <string name="err_not_home_wifi">O token não foi enviado: esta não é a rede Wi-Fi de casa, ou não é possível ler o nome (é preciso a permissão de localização, com a localização ativa). Em casa, guarde o endereço outra vez para marcar esta rede.</string>
+    <string name="settings_home_wifi">http sem cifra só na rede Wi-Fi de casa</string>
+    <string name="settings_home_wifi_hint">Fora dela, o token não é enviado para o endereço de casa. A rede é marcada ao guardar ou emparelhar; ler o nome exige a permissão de localização.</string>
 </resources>

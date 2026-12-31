@@ -235,4 +235,7 @@
     <string name="data_old">读取于 %1$s。情况可能已经改变。</string>
     <string name="local_network_needed">监视器位于您的本地网络。Android 需要您的授权才能访问它：没有授权，应用无法连接。</string>
     <string name="btn_app_settings">应用设置</string>
+    <string name="err_not_home_wifi">未发送令牌：当前不是家中的 Wi-Fi，或无法读取其名称（需要定位权限并开启定位）。请在家中重新保存地址，以记住此 Wi-Fi。</string>
+    <string name="settings_home_wifi">明文 http 仅限家中 Wi-Fi</string>
+    <string name="settings_home_wifi_hint">在其他网络中，令牌不会发送到家庭地址。保存或配对时记住 Wi-Fi；读取其名称需要定位权限。</string>
 </resources>

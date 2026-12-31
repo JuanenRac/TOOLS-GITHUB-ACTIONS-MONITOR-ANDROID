@@ -26,6 +26,7 @@ data class MonitorSettings(
     val remoteEnabled: Boolean = false, val route: String = ConnectionPlan.AUTO, val relay: Boolean = false,
     val channel: NotifyChannel = NotifyChannel.NONE, val channelLink: String = "",
     val paired: Boolean = false, val cacheEnabled: Boolean = true, val updateCheckOnStart: Boolean = false,
+    val homeWifiOnly: Boolean = true, val homeNetworks: List<String> = emptyList(),
 ) {
     val configured: Boolean get() = baseUrl.isNotEmpty() && token.isNotEmpty()
 }
@@ -43,7 +44,15 @@ class SettingsRepository(
     private val updateCheckByDefault: Boolean = false,
 ) {
     /** What is kept; a token that cannot be opened is dropped (it is not guessed). */
-    fun load(): MonitorSettings = MonitorSettings(store.get(KEY_URL).orEmpty(), open(KEY_TOKEN), open(KEY_SESSION), store.get(KEY_USER).orEmpty(), showLessons(), flag(KEY_REMOTE, remoteByDefault), store.get(KEY_ROUTE) ?: ConnectionPlan.AUTO, flag(KEY_RELAY, relayByDefault), NotifyChannel.parse(store.get(KEY_CHANNEL)), open(KEY_CHANNEL_LINK), flag(KEY_PAIRED, false), flag(KEY_CACHE, cacheByDefault), flag(KEY_UPDATE_CHECK, updateCheckByDefault))
+    fun load(): MonitorSettings = MonitorSettings(store.get(KEY_URL).orEmpty(), open(KEY_TOKEN), open(KEY_SESSION), store.get(KEY_USER).orEmpty(), showLessons(), flag(KEY_REMOTE, remoteByDefault), store.get(KEY_ROUTE) ?: ConnectionPlan.AUTO, flag(KEY_RELAY, relayByDefault), NotifyChannel.parse(store.get(KEY_CHANNEL)), open(KEY_CHANNEL_LINK), flag(KEY_PAIRED, false), flag(KEY_CACHE, cacheByDefault), flag(KEY_UPDATE_CHECK, updateCheckByDefault), flag(KEY_HOME_ONLY, true), homeNetworks())
+
+    private fun homeNetworks(): List<String> = store.get(KEY_HOME_WIFI).orEmpty().split('\n').filter { it.isNotEmpty() }
+
+    /** A Wi-Fi of home, kept for the address that is saved now: it goes when the address or the token goes. */
+    fun addHomeNetwork(name: String) { store.put(KEY_HOME_WIFI, (homeNetworks() - name + name).takeLast(MAX_HOME_WIFI).joinToString("\n")) }
+
+    /** Plain http only goes to the home address on those networks; on by default. */
+    fun setHomeWifiOnly(on: Boolean) { store.put(KEY_HOME_ONLY, if (on) "1" else "0") }
 
     private fun showLessons(): Boolean = when (store.get(KEY_LESSONS)) {
         "1" -> true
@@ -99,6 +108,7 @@ class SettingsRepository(
 
     /** Keeps the address and the token that a pairing gave this phone; whatever token or session was kept before is replaced. */
     fun savePaired(baseUrl: String, deviceToken: String) {
+        if (baseUrl != store.get(KEY_URL)) store.remove(KEY_HOME_WIFI)
         store.put(KEY_URL, baseUrl)
         store.put(KEY_TOKEN, box.seal(deviceToken.trim()))
         store.put(KEY_PAIRED, "1")
@@ -116,11 +126,15 @@ class SettingsRepository(
     fun forgetToken() {
         store.remove(KEY_TOKEN)
         store.remove(KEY_PAIRED)
+        store.remove(KEY_HOME_WIFI)
         forgetSession()
     }
 
     companion object {
         const val KEY_URL = "monitor_url"
+        const val KEY_HOME_WIFI = "home_wifi"
+        const val KEY_HOME_ONLY = "home_wifi_only"
+        private const val MAX_HOME_WIFI = 8
         const val KEY_TOKEN = "monitor_token_sealed"
         const val KEY_SESSION = "monitor_session_sealed"
         const val KEY_USER = "user_name"

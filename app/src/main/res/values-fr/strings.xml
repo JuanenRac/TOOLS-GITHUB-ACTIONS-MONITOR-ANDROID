@@ -235,4 +235,7 @@
     <string name="data_old">Lu à %1$s. Ce n’est peut-être plus le cas.</string>
     <string name="local_network_needed">Le moniteur est sur votre réseau local. Android demande votre autorisation pour l’atteindre : sans elle, l’application ne peut pas se connecter.</string>
     <string name="btn_app_settings">Réglages de l’application</string>
+    <string name="err_not_home_wifi">Le jeton n’a pas été envoyé : ce n’est pas le Wi-Fi de la maison, ou son nom est illisible (il faut l’autorisation de localisation, localisation activée). À la maison, enregistrez de nouveau l’adresse pour marquer ce Wi-Fi.</string>
+    <string name="settings_home_wifi">http non chiffré seulement sur le Wi-Fi de la maison</string>
+    <string name="settings_home_wifi_hint">Ailleurs, le jeton n’est pas envoyé à l’adresse de la maison. Le Wi-Fi est marqué à l’enregistrement ou à l’appairage ; lire son nom demande l’autorisation de localisation.</string>
 </resources>

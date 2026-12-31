@@ -235,4 +235,7 @@
     <string name="data_old">%1$s に取得。現在は変わっている可能性があります。</string>
     <string name="local_network_needed">モニターはローカルネットワーク上にあります。Android では接続に許可が必要です。許可がないとアプリは接続できません。</string>
     <string name="btn_app_settings">アプリの設定</string>
+    <string name="err_not_home_wifi">トークンは送信されませんでした。自宅の Wi-Fi ではないか、名前を読み取れません（位置情報の権限と、位置情報の有効化が必要です）。自宅でアドレスをもう一度保存すると、この Wi-Fi が登録されます。</string>
+    <string name="settings_home_wifi">暗号化なしの http は自宅の Wi-Fi でのみ</string>
+    <string name="settings_home_wifi_hint">それ以外では、自宅アドレスへトークンを送りません。Wi-Fi は保存またはペアリング時に登録されます。名前の読み取りには位置情報の権限が必要です。</string>
 </resources>
