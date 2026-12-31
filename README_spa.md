@@ -130,7 +130,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-153 pruebas unitarias se ejecutan en la JVM (`./gradlew testDebugUnitTest`) sin móvil: el cliente contra respuestas grabadas de un monitor de demostración, sus rechazos, los enlaces, los ajustes y la regla de push. Cinco de ellas hablan con monitores de demostración en marcha y se omiten salvo que el trabajo de CI "contract" los arranque. 11 pruebas de Python cubren el repositorio y las comprobaciones ligeras de la app. Nada de aquí se ha ejecutado en un móvil.
+153 pruebas unitarias se ejecutan en la JVM (`./gradlew testDebugUnitTest`) sin móvil: el cliente contra respuestas grabadas de un monitor de demostración, sus rechazos, los enlaces, los ajustes y la regla de push. Cinco de ellas hablan con monitores de demostración en marcha y se omiten salvo que el trabajo de CI "contract" los arranque. 30 pruebas de Python cubren el repositorio y las comprobaciones ligeras de la app. Nada de aquí se ha ejecutado en un móvil.
 
 ## 🏗️ Compilación y publicación
 
