@@ -4,15 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
-### Fixed
-
-- **What a tab shows says when it was read:** every tab states the time of its last read, marks it as possibly out of date after five minutes (`freshness.stale_after_seconds` in `app_config.json`) or after a failed reload, and reads it again when it comes to the front.
-- **Android 17 and the home network:** the app declares the local network permission, asks for it before the first connection to a local address and, when it is refused, says so with a button to the settings of the app.
-- **A wrong answer at the home address no longer hides the remote servers:** when the home address uses plain http and something there answers like another device, the next route is tried.
-
 ## [0.1.5] - Pairing told as it is and a stricter version guard
 
-This release is preliminary: the app has not been tested on a real phone. The app behaves as in 0.1.4; what changes is its documentation and the checks around it.
+This release is preliminary: the app has not been tested on a real phone. It fixes how old data, the local network and a wrong home address are handled, and brings the documentation and the checks up to date.
 
 - **The README says that pairing exists:** the eight README files no longer state that pairing with the QR code of the monitor is not supported; they say how it is done (the camera of the phone reads the code, the app has no scanner of its own) and what the monitor needs (`pairing.enabled`).
 - **The pictures of the README are taken again** from the current app against the current monitor, with invented data.
@@ -20,6 +14,9 @@ This release is preliminary: the app has not been tested on a real phone. The ap
 - **The version code guard fails when it cannot read the published version:** a refused or cut read of the file of the latest release, or a release with no readable version, no longer passes as "nothing to compare".
 - **No workflow runs on a timer any more:** the weekly CodeQL run is removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it. The light check of the app fails when a workflow brings a schedule back.
 - **The version code is 7:** 0.1.4 was 6.
+- **What a tab shows says when it was read:** every tab states the time of its last read, marks it as possibly out of date after five minutes (`freshness.stale_after_seconds` in `app_config.json`) or after a failed reload, and reads it again when it comes to the front.
+- **Android 17 and the home network:** the app declares the local network permission, asks for it before the first connection to a local address and, when it is refused, says so with a button to the settings of the app.
+- **A wrong answer at the home address no longer hides the remote servers:** when the home address uses plain http and something there answers like another device, the next route is tried.
 
 ## [0.1.4] - Pairing with a code, an eye on every secret, updates from GitHub and clear waits
 
