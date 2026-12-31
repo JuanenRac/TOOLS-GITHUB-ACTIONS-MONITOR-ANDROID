@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-159-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.5-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.5` |
 | 成熟度 | 足場 |
-| テスト | 153 |
+| テスト | 159 |
 | 技術スタック | Kotlin、Jetpack Compose（Android 8.0 以上） |
 | 実機での動作 | 実際のスマートフォンでは未テスト（暫定版） |
 
@@ -52,7 +52,7 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリのチェック、画像のチェック、アプリの軽量チェック（8 言語、リソース、機密）とそのテストが CI で実行されます。 |
-| ルールとモニタークライアント | 🟡 | デモモニターから記録した応答に対するクライアントを含む 153 件の JVM 単体テストがあり、CI が Gradle で実行して件数を確認し、稼働中のデモモニターに対してもクライアントを実行します。 |
+| ルールとモニタークライアント | 🟡 | デモモニターから記録した応答に対するクライアントを含む 159 件の JVM 単体テストがあり、CI が Gradle で実行して件数を確認し、稼働中のデモモニターに対してもクライアントを実行します。 |
 | 画面と Keystore | 🟠 | エミュレーターでデモモニターに対して撮影しました。実機では未実行です。 |
 | プッシュ通知 | 🔴 | モニターにプッシュサービスがないため、アプリはスイッチを表示せず権限も要求しません。 |
 | モニターのルート | 🟡 | `.github/workflows/ci.yml` で固定したコミットのデモモニターで確認しました。日常運用中のモニターでは未確認です。 |
@@ -130,7 +130,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-153 件の単体テストが JVM 上で端末なしに実行されます (`./gradlew testDebugUnitTest`): デモモニターから記録した応答に対するクライアント、拒否、リンク、設定、プッシュのルール。うち 5 件は稼働中のデモモニターと通信し、CI ジョブ "contract" が起動しない限りスキップされます。30 件の Python テストがリポジトリとアプリの軽量チェックを扱います。実機では何も実行していません。
+159 件の単体テストが JVM 上で端末なしに実行されます (`./gradlew testDebugUnitTest`): デモモニターから記録した応答に対するクライアント、拒否、リンク、設定、プッシュのルール。うち 5 件は稼働中のデモモニターと通信し、CI ジョブ "contract" が起動しない限りスキップされます。30 件の Python テストがリポジトリとアプリの軽量チェックを扱います。実機では何も実行していません。
 
 ## 🏗️ ビルドとリリース
 

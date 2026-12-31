@@ -231,4 +231,8 @@
     <string name="update_err_signer">Le fichier est signé par une autre clé que l\'application installée. Il a été supprimé et non installé.</string>
     <string name="update_err_signer_unknown">La signature du fichier ou de l\'application installée n\'a pas pu être lue. Rien n\'a été installé.</string>
     <string name="update_err_storage">Le fichier n\'a pas pu être enregistré ou n\'existe plus. Cherchez à nouveau la mise à jour.</string>
+    <string name="data_read_at">Lu à %1$s.</string>
+    <string name="data_old">Lu à %1$s. Ce n’est peut-être plus le cas.</string>
+    <string name="local_network_needed">Le moniteur est sur votre réseau local. Android demande votre autorisation pour l’atteindre : sans elle, l’application ne peut pas se connecter.</string>
+    <string name="btn_app_settings">Réglages de l’application</string>
 </resources>

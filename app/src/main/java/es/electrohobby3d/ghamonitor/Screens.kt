@@ -2,7 +2,12 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 package es.electrohobby3d.ghamonitor
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,7 +62,9 @@ import es.electrohobby3d.ghamonitor.core.Alert
 import es.electrohobby3d.ghamonitor.core.Elapsed
 import es.electrohobby3d.ghamonitor.core.ErrorKey
 import es.electrohobby3d.ghamonitor.core.Format
+import es.electrohobby3d.ghamonitor.core.LocalNetwork
 import es.electrohobby3d.ghamonitor.core.RepoRow
+import kotlinx.coroutines.delay
 import java.time.ZoneId
 
 private class Tab(val index: Int, val tag: String, val icon: ImageVector, val label: Int)
@@ -84,6 +93,8 @@ fun MonitorApp(model: MonitorViewModel) {
             else -> { if (ui.auth == null) model.checkConnection() }
         }
     }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { model.localNetworkAnswered(it) }
+    LaunchedEffect(ui.askLocalNetwork) { if (ui.askLocalNetwork) permission.launch(LocalNetwork.PERMISSION) }
     BackHandler(enabled = ui.showAbout) { model.showAbout(false) }
     Scaffold(
         bottomBar = {
@@ -137,6 +148,7 @@ fun Message(text: String) {
 /** What a failure of a call looks like: its text, which route of the monitor it was and how long the app waited, and a button to try again when trying again can help. */
 @Composable
 fun ErrorLine(ui: UiState, model: MonitorViewModel, key: ErrorKey? = ui.error) {
+    LocalNetworkLine(ui)
     if (key == null) return
     Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Error) {
         val ofPairedPhone = key == ErrorKey.UNAUTHORIZED && ui.settings.paired
@@ -165,6 +177,43 @@ fun StaleLine(ui: UiState, tab: Int) {
     val zone = remember { ZoneId.systemDefault() }
     Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Warning) {
         Text(stringResource(R.string.stale_picture, Format.moment(at.toString(), zone)), modifier = Modifier.testTag("stale"))
+    }
+}
+
+/** When what the tab shows was read; a warning when it is old or could not be read again. The kept picture has its own line ([StaleLine]). */
+@Composable
+fun AgeLine(ui: UiState, tab: Int) {
+    val at = ui.ages.readAt[tab] ?: return
+    if (ui.staleAt[tab] != null) return
+    val zone = remember { ZoneId.systemDefault() }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis() / 1000) }
+    LaunchedEffect(at, ui.ages.failed) {
+        while (true) {
+            now = System.currentTimeMillis() / 1000
+            delay(15_000)
+        }
+    }
+    val read = Format.moment(at.toString(), zone)
+    if (ui.ages.isOld(tab, now, ui.staleAfterSeconds)) {
+        Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Warning) {
+            Text(stringResource(R.string.data_old, read), modifier = Modifier.testTag("data-old"))
+        }
+    } else {
+        Muted(stringResource(R.string.data_read_at, read), Modifier.testTag("data-read-at"))
+    }
+}
+
+/** The home monitor is on the local network and the permission to reach it was refused. */
+@Composable
+fun LocalNetworkLine(ui: UiState) {
+    if (!ui.localNetworkDenied) return
+    val context = LocalContext.current
+    Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp), tint = MonitorColors.Error) {
+        Text(stringResource(R.string.local_network_needed), color = MonitorColors.Text, modifier = Modifier.testTag("local-network"))
+        OutlinedButton(
+            onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) },
+            modifier = Modifier.padding(top = 8.dp),
+        ) { Text(stringResource(R.string.btn_app_settings)) }
     }
 }
 
@@ -232,6 +281,7 @@ private fun SummaryScreen(ui: UiState, model: MonitorViewModel) {
         ScreenTitle(stringResource(R.string.tab_summary), if (health != null) stringResource(R.string.summary_monitor, health.version) else "")
         UpdateNotice(ui, model)
         StaleLine(ui, MainActivity.TAB_SUMMARY)
+        AgeLine(ui, MainActivity.TAB_SUMMARY)
         ErrorLine(ui, model, ui.error ?: data?.error)
         WaitingLine(ui, data == null)
         data?.problems?.forEach { problem -> Muted(listOf(problem.path, Elapsed.text(problem.elapsedMs), stringResource(problem.key.res())).filter { it.isNotEmpty() }.joinToString(" - ")) }
@@ -287,6 +337,7 @@ private fun AlertsScreen(ui: UiState, model: MonitorViewModel) {
             }
         }
         StaleLine(ui, MainActivity.TAB_ALERTS)
+        AgeLine(ui, MainActivity.TAB_ALERTS)
         ErrorLine(ui, model)
         WaitingLine(ui, list == null)
         LazyColumn(Modifier.weight(1f)) {
@@ -322,6 +373,7 @@ private fun ReposScreen(ui: UiState, model: MonitorViewModel) {
             OutlinedTextField(value = typed, onValueChange = { typed = it.take(80) }, label = { Text(stringResource(R.string.repos_filter)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Button(onClick = { model.loadRepos(typed) }, modifier = Modifier.padding(vertical = 8.dp)) { Text(stringResource(R.string.repos_search)) }
             StaleLine(ui, MainActivity.TAB_REPOS)
+            AgeLine(ui, MainActivity.TAB_REPOS)
             ErrorLine(ui, model)
             WaitingLine(ui, team == null)
             if (team != null) {

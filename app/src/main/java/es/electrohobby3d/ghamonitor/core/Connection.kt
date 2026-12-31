@@ -162,11 +162,12 @@ object ConnectionPlan {
 }
 
 /** A route of the client: the endpoint and the client built for it. */
-class Route(val id: String, val name: String, val api: MonitorApi)
+class Route(val id: String, val name: String, val api: MonitorApi, val unproven: Boolean = false)
 
 /**
  * Asks the routes in order. A route that has no network or does not answer in time is left alone for a while and the next one is tried; a refusal (wrong token, locked out) or a
- * certificate that is not the right one is never "fixed" by trying another way: it is thrown, so the person sees it.
+ * certificate that is not the right one is never "fixed" by trying another way: it is thrown, so the person sees it. An [Route.unproven] route (the home address over plain http) is
+ * the exception: on a foreign network another device can hold that address, so an answer that does not fit also moves on, and is thrown only when no other way works.
  */
 class RoutedMonitor(private val routes: List<Route>, private val skipMs: Long, private val clock: () -> Long = { System.currentTimeMillis() }) {
     private val failedAt = ConcurrentHashMap<String, Long>()
@@ -184,6 +185,7 @@ class RoutedMonitor(private val routes: List<Route>, private val skipMs: Long, p
         val fresh = routes.filter { route -> val failed = failedAt[route.id]; failed == null || now - failed >= skipMs }
         val order = if (fresh.isEmpty()) routes else fresh
         var last: ApiException? = null
+        var odd: ApiException? = null
         for (route in order) {
             try {
                 val value = block(route.api)
@@ -192,16 +194,20 @@ class RoutedMonitor(private val routes: List<Route>, private val skipMs: Long, p
                 return value
             } catch (e: ApiException) {
                 e.routeId = route.id      // the way that failed, for the line that tells the person which route it was
-                if (e.key !in FALLBACK) throw e
+                val doubtful = route.unproven && route !== order.last() && e.key in NOT_THE_MONITOR
+                if (doubtful) odd = e else if (e.key !in FALLBACK) throw odd ?: e
                 failedAt[route.id] = now
                 last = e
             }
         }
-        throw last ?: ApiException(ErrorKey.NOT_CONFIGURED)
+        throw odd ?: last ?: ApiException(ErrorKey.NOT_CONFIGURED)
     }
 
     companion object {
         /** The failures that make the next route worth a try: no network, or no answer in time. */
         val FALLBACK = setOf(ErrorKey.NETWORK, ErrorKey.TIMEOUT)
+
+        /** What another device at the same address is likely to answer. */
+        val NOT_THE_MONITOR = setOf(ErrorKey.UNAUTHORIZED, ErrorKey.HOST_NOT_ALLOWED, ErrorKey.FORBIDDEN, ErrorKey.NOT_FOUND, ErrorKey.BAD_RESPONSE, ErrorKey.UNKNOWN)
     }
 }

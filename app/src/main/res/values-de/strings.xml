@@ -231,4 +231,8 @@
     <string name="update_err_signer">Die Datei ist mit einem anderen Schlüssel signiert als die installierte App. Sie wurde gelöscht und nicht installiert.</string>
     <string name="update_err_signer_unknown">Die Signatur der Datei oder der installierten App konnte nicht gelesen werden. Es wurde nichts installiert.</string>
     <string name="update_err_storage">Die Datei konnte nicht gespeichert werden oder ist nicht mehr vorhanden. Suchen Sie das Update erneut.</string>
+    <string name="data_read_at">Gelesen um %1$s.</string>
+    <string name="data_old">Gelesen um %1$s. Das kann inzwischen anders sein.</string>
+    <string name="local_network_needed">Der Monitor ist in Ihrem lokalen Netz. Android braucht Ihre Erlaubnis, ihn zu erreichen: ohne sie kann die App nicht verbinden.</string>
+    <string name="btn_app_settings">App-Einstellungen</string>
 </resources>

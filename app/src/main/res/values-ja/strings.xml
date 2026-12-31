@@ -231,4 +231,8 @@
     <string name="update_err_signer">ファイルはインストール済みのアプリと異なる鍵で署名されています。削除し、インストールしませんでした。</string>
     <string name="update_err_signer_unknown">ファイルまたはインストール済みアプリの署名を読み取れませんでした。インストールしませんでした。</string>
     <string name="update_err_storage">ファイルを保存できなかったか、すでにありません。もう一度アップデートを確認してください。</string>
+    <string name="data_read_at">%1$s に取得。</string>
+    <string name="data_old">%1$s に取得。現在は変わっている可能性があります。</string>
+    <string name="local_network_needed">モニターはローカルネットワーク上にあります。Android では接続に許可が必要です。許可がないとアプリは接続できません。</string>
+    <string name="btn_app_settings">アプリの設定</string>
 </resources>

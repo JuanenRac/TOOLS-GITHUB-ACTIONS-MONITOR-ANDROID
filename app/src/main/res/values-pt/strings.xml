@@ -231,4 +231,8 @@
     <string name="update_err_signer">O ficheiro está assinado com outra chave diferente da da aplicação instalada. Foi apagado e não foi instalado.</string>
     <string name="update_err_signer_unknown">Não foi possível ler a assinatura do ficheiro ou da aplicação instalada. Nada foi instalado.</string>
     <string name="update_err_storage">Não foi possível guardar o ficheiro ou já não existe. Procure a atualização de novo.</string>
+    <string name="data_read_at">Lido às %1$s.</string>
+    <string name="data_old">Lido às %1$s. Pode já não ser assim.</string>
+    <string name="local_network_needed">O monitor está na sua rede local. O Android precisa da sua permissão para o alcançar: sem ela, a aplicação não consegue ligar.</string>
+    <string name="btn_app_settings">Definições da aplicação</string>
 </resources>

@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Kotlin%20%2B%20Jetpack%20Compose-blue.svg" alt="Kotlin and Jetpack Compose">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-153-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-159-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.5-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.1.5` |
 | Madurez | Andamiaje |
-| Pruebas | 153 |
+| Pruebas | 159 |
 | Pila tecnológica | Kotlin, Jetpack Compose (Android 8.0+) |
 | En hardware real | No probada en un teléfono real (preliminar) |
 
@@ -52,7 +52,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes, las comprobaciones ligeras de la app (ocho idiomas, recursos, secretos) y sus pruebas se ejecutan en el CI. |
-| Reglas y cliente del monitor | 🟡 | Hay 153 pruebas unitarias en la JVM, entre ellas el cliente contra respuestas grabadas de un monitor de demostración; la CI las ejecuta con Gradle, comprueba cuántas se ejecutan y lanza el cliente contra monitores de demostración en marcha. |
+| Reglas y cliente del monitor | 🟡 | Hay 159 pruebas unitarias en la JVM, entre ellas el cliente contra respuestas grabadas de un monitor de demostración; la CI las ejecuta con Gradle, comprueba cuántas se ejecutan y lanza el cliente contra monitores de demostración en marcha. |
 | Pantallas y Keystore | 🟠 | Fotografiadas en un emulador contra un monitor de demostración; nunca ejecutadas en un móvil. |
 | Notificaciones push | 🔴 | El monitor no tiene servicio push, así que la app no ofrece interruptor ni pide permiso. |
 | Rutas del monitor | 🟡 | Comprobadas contra el monitor de demostración del commit fijado en `.github/workflows/ci.yml`; no contra un monitor de uso diario. |
@@ -130,7 +130,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-153 pruebas unitarias se ejecutan en la JVM (`./gradlew testDebugUnitTest`) sin móvil: el cliente contra respuestas grabadas de un monitor de demostración, sus rechazos, los enlaces, los ajustes y la regla de push. Cinco de ellas hablan con monitores de demostración en marcha y se omiten salvo que el trabajo de CI "contract" los arranque. 30 pruebas de Python cubren el repositorio y las comprobaciones ligeras de la app. Nada de aquí se ha ejecutado en un móvil.
+159 pruebas unitarias se ejecutan en la JVM (`./gradlew testDebugUnitTest`) sin móvil: el cliente contra respuestas grabadas de un monitor de demostración, sus rechazos, los enlaces, los ajustes y la regla de push. Cinco de ellas hablan con monitores de demostración en marcha y se omiten salvo que el trabajo de CI "contract" los arranque. 30 pruebas de Python cubren el repositorio y las comprobaciones ligeras de la app. Nada de aquí se ha ejecutado en un móvil.
 
 ## 🏗️ Compilación y publicación
 
